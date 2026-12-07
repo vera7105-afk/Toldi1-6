@@ -1,0 +1,3295 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toldi-próba (1–6. ének) – Interaktív gyakorló 6. osztályosoknak</title>
+  <style>
+    :root {
+      --bg: #f7f1e3;
+      --bg-soft: #efe5cf;
+      --card: #fffdf8;
+      --card-hover: #fff9ec;
+      --ink: #2c1e14;
+      --ink-muted: #65503f;
+      --crimson: #a82828;
+      --crimson-dark: #821c1c;
+      --crimson-soft: #fdecec;
+      --gold: #c88a19;
+      --gold-bright: #eab308;
+      --gold-soft: #fef6df;
+      --green: #2c6e49;
+      --green-soft: #e6f4ec;
+      --blue: #2b547e;
+      --blue-soft: #e8f1fa;
+      --purple: #6b3fa0;
+      --purple-soft: #f2ebfa;
+      --border: #dfd1b8;
+      --shadow: 0 6px 22px rgba(44, 30, 20, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+      --sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(200, 138, 25, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(168, 40, 40, 0.08), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(44, 110, 73, 0.08), transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #4b1d17 0%, #7d2420 55%, #9a341f 100%);
+      color: #fff9ec;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 18px rgba(44, 30, 20, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .crest {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #f3c654, #b97710);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.6), 0 3px 10px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+      font-size: 24px;
+    }
+
+    .brand h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #f4dcb0;
+      opacity: 0.95;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 250, 240, 0.14);
+      border: 1px solid rgba(243, 198, 84, 0.45);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .stat-pill.rank-pill {
+      background: linear-gradient(135deg, rgba(243, 198, 84, 0.28), rgba(200, 138, 25, 0.22));
+      color: #ffe8a3;
+    }
+
+    .icon-btn {
+      background: rgba(255, 250, 240, 0.14);
+      border: 1px solid rgba(255, 250, 240, 0.3);
+      color: #fff9ec;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 250, 240, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      background: rgba(255, 253, 248, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-tabs {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .nav-tab.active {
+      background: var(--crimson);
+      border-color: var(--crimson-dark);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(168, 40, 40, 0.25);
+    }
+
+    .nav-tab .done-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: none;
+    }
+
+    .nav-tab.completed .done-dot {
+      display: inline-block;
+    }
+
+    .nav-tab.active.completed .done-dot {
+      background: #9ef0be;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 22px auto 0;
+      padding: 0 16px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 0.28s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .section-head h2 {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      color: var(--crimson-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-head p {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: #8a5b08;
+      border: 1px solid #ecc976;
+    }
+
+    .badge.green { background: var(--green-soft); color: var(--green); border-color: #a6d8bc; }
+    .badge.blue { background: var(--blue-soft); color: var(--blue); border-color: #acc8e4; }
+    .badge.crimson { background: var(--crimson-soft); color: var(--crimson); border-color: #ebb3b3; }
+    .badge.purple { background: var(--purple-soft); color: var(--purple); border-color: #cfb7eb; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      font-family: var(--sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), #c2362a);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(168, 40, 40, 0.24);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d8961c, #b9750e);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(200, 138, 25, 0.24);
+    }
+    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #e8dac0; }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--green), #39895c);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+    }
+
+    /* Home Welcome Banner */
+    .welcome-banner {
+      background: linear-gradient(135deg, #fffdf8 0%, #fbf0d9 100%);
+      border: 2px solid #e6cb93;
+      border-radius: var(--radius);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .welcome-banner h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+      color: var(--crimson-dark);
+      margin-bottom: 8px;
+    }
+
+    .welcome-banner p {
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      margin-bottom: 14px;
+    }
+
+    .progress-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      height: 14px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--crimson));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(.22,1,.36,1);
+    }
+
+    .rank-ladder {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 12px;
+    }
+
+    .rank-step {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .rank-step.reached {
+      background: var(--gold-soft);
+      color: #825305;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Station Grid */
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .station-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .station-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: var(--accent, var(--crimson));
+    }
+
+    .station-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 26px rgba(44, 30, 20, 0.12);
+      border-color: var(--gold);
+    }
+
+    .station-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .station-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+
+    .stars {
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      color: #d6cbb8;
+    }
+
+    .stars .lit {
+      color: var(--gold-bright);
+      text-shadow: 0 1px 2px rgba(155, 102, 0, 0.35);
+    }
+
+    .station-card h3 {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+
+    .station-card p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .station-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--crimson);
+    }
+
+    /* Sub-tabs inside a module */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .subtab {
+      padding: 8px 15px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subtab.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* Feedback Box */
+    .feedback {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.93rem;
+      display: none;
+      line-height: 1.5;
+      border-left: 5px solid transparent;
+    }
+
+    .feedback.show { display: block; animation: fadeSlide 0.2s ease; }
+    .feedback.ok { background: var(--green-soft); border-left-color: var(--green); color: #19472d; }
+    .feedback.err { background: var(--crimson-soft); border-left-color: var(--crimson); color: #6e1818; }
+    .feedback.info { background: var(--blue-soft); border-left-color: var(--blue); color: #1b3d61; }
+
+    /* MODULE 1: Sorbarendezés */
+    .sort-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sort-item {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: grab;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .sort-item:hover { border-color: var(--gold); background: var(--card-hover); }
+    .sort-item.dragging { opacity: 0.5; border-style: dashed; border-color: var(--crimson); }
+    .sort-item.drag-over { border-color: var(--blue); background: var(--blue-soft); transform: scale(1.01); }
+    .sort-item.correct { border-color: var(--green); background: var(--green-soft); }
+    .sort-item.wrong { border-color: var(--crimson); background: var(--crimson-soft); }
+
+    .sort-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .sort-text {
+      flex: 1;
+      font-size: 0.95rem;
+    }
+
+    .sort-canto-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      display: none;
+    }
+
+    .sort-item.correct .sort-canto-hint,
+    .sort-item.wrong .sort-canto-hint {
+      display: block;
+    }
+
+    .sort-controls {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .move-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+    .move-btn:hover { background: var(--gold-soft); border-color: var(--gold); }
+    .move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Generic Quiz Card & Options */
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .prompt-card {
+      background: linear-gradient(180deg, #fffdf8 0%, #f9f1df 100%);
+      border: 2px solid #e4cfa0;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .prompt-quote {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-style: italic;
+      color: #3b2313;
+      line-height: 1.65;
+    }
+
+    .prompt-title {
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .prompt-sub {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 11px;
+    }
+
+    .opt-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      transform: translateY(-2px);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #154429;
+    }
+
+    .opt-btn.wrong {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: #6d1919;
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-soft);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Two-column Bucket Sorting (Segítők/Gátlók, Fizikai/Lelki) */
+    .bucket-arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .bucket-arena.three-cols {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bucket {
+      background: #fff;
+      border: 2px dashed var(--border);
+      border-radius: 15px;
+      padding: 15px;
+      min-height: 150px;
+      transition: all 0.16s ease;
+    }
+
+    .bucket.clickable { cursor: pointer; }
+    .bucket.clickable:hover { border-color: var(--gold); background: var(--gold-soft); transform: translateY(-2px); }
+
+    .bucket h4 {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .bucket-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+
+    .chip.ok { background: var(--green-soft); border-color: #9bd3b2; color: #194a2e; }
+
+    /* Matching pairs (Fogalmak) */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .match-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .match-card:hover:not(.matched) {
+      border-color: var(--gold);
+      background: var(--card-hover);
+    }
+
+    .match-card.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 0 0 3px rgba(43, 84, 126, 0.15);
+    }
+
+    .match-card.matched {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #1b4d31;
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .match-card.shake {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Canto selector buttons for Quotes */
+    .canto-btns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .canto-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .canto-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      transform: translateY(-2px);
+    }
+
+    .canto-btn small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .canto-btn.correct { background: var(--green-soft); border-color: var(--green); color: #16482b; }
+    .canto-btn.wrong { background: var(--crimson-soft); border-color: var(--crimson); color: #741a1a; }
+
+    /* Location Map Cards */
+    .loc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 11px;
+    }
+
+    .loc-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .loc-card:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      transform: translateY(-2px);
+    }
+
+    .loc-card .loc-emoji { font-size: 1.7rem; display: block; margin-bottom: 5px; }
+    .loc-card strong { display: block; font-size: 0.92rem; color: var(--ink); }
+    .loc-card span { font-size: 0.76rem; color: var(--ink-muted); }
+    .loc-card.correct { background: var(--green-soft); border-color: var(--green); }
+    .loc-card.wrong { background: var(--crimson-soft); border-color: var(--crimson); }
+
+    /* Tudástár (Study Guide) */
+    .study-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .study-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .study-card h3 {
+      font-family: var(--serif);
+      color: var(--crimson-dark);
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .study-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.9rem;
+    }
+
+    .study-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .study-list li::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: 0.7rem;
+      top: 3px;
+    }
+
+    details.study-fold {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    details.study-fold summary {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--crimson-dark);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.study-fold summary::after {
+      content: "▼";
+      font-size: 0.8rem;
+      color: var(--gold);
+      transition: transform 0.2s ease;
+    }
+
+    details.study-fold[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .fold-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .canto-timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 11px;
+    }
+
+    .canto-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.87rem;
+    }
+
+    .canto-box h4 {
+      font-family: var(--serif);
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+
+    .quote-mini {
+      font-family: var(--serif);
+      font-style: italic;
+      color: #4f3521;
+      background: #fffdf8;
+      border-left: 3px solid var(--gold);
+      padding: 7px 10px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 6px;
+      font-size: 0.86rem;
+    }
+
+    /* Result / Certificate Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 21, 12, 0.6);
+      display: none;
+      place-items: center;
+      z-index: 500;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .cert-modal {
+      background: linear-gradient(180deg, #fffdf7 0%, #f6ebd1 100%);
+      border: 4px double var(--gold);
+      border-radius: 20px;
+      max-width: 540px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .cert-modal h2 {
+      font-family: var(--serif);
+      color: var(--crimson-dark);
+      font-size: 1.7rem;
+      margin: 8px 0;
+    }
+
+    .cert-name-input {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      text-align: center;
+      padding: 8px 14px;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      width: 85%;
+      margin: 10px 0;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .summary-banner {
+      background: linear-gradient(135deg, #e8f5ee, #fef6df);
+      border: 2px solid var(--green);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .summary-banner h3 {
+      font-family: var(--serif);
+      color: var(--green);
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    /* Verselés interactive rhythm */
+    .rhythm-line {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .caesura {
+      color: var(--crimson);
+      font-weight: 900;
+      padding: 0 6px;
+    }
+
+    @media (max-width: 760px) {
+      .welcome-banner { grid-template-columns: 1fr; }
+      .bucket-arena, .bucket-arena.three-cols { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: 1fr; }
+      .hero-inner { padding: 10px 12px; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Header -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand" onclick="switchView('home')" title="Vissza a kezdőlapra">
+        <div class="crest" aria-hidden="true">🛡️</div>
+        <div>
+          <h1>Toldi-próba • 1–6. ének</h1>
+          <p>Arany János elbeszélő költeménye • 6. osztályos játékos gyakorló</p>
+        </div>
+      </div>
+      <div class="stats-bar">
+        <span class="stat-pill rank-pill" id="rank-badge">🌾 Béreslegény</span>
+        <span class="stat-pill" id="xp-badge">⭐ 0 pont</span>
+        <span class="stat-pill" id="done-badge">🛡️ 0 / 7 próba</span>
+        <button class="icon-btn" id="sound-toggle" onclick="toggleSound()" title="Hangok ki/bekapcsolása">🔊 Hang: BE</button>
+        <button class="icon-btn" onclick="openCertModal()" title="Vitézi Oklevél megtekintése">📜 Oklevél</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-wrap" aria-label="Feladatok menüje">
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="nav-tab active" data-view="home" onclick="switchView('home')">🏠 Kezdőlap</button>
+      <button class="nav-tab" data-view="study" onclick="switchView('study')">📖 Tudástár</button>
+      <button class="nav-tab" data-view="plot" onclick="switchView('plot')">📜 1. Cselekmény <span class="done-dot"></span></button>
+      <button class="nav-tab" data-view="chars" onclick="switchView('chars')">🛡️ 2. Szereplők <span class="done-dot"></span></button>
+      <button class="nav-tab" data-view="places" onclick="switchView('places')">🗺️ 3. Helyszínek <span class="done-dot"></span></button>
+      <button class="nav-tab" data-view="concepts" onclick="switchView('concepts')">✒️ 4. Fogalmak <span class="done-dot"></span></button>
+      <button class="nav-tab" data-view="structure" onclick="switchView('structure')">🏛️ 5. Szerkezet <span class="done-dot"></span></button>
+      <button class="nav-tab" data-view="odd" onclick="switchView('odd')">🥚 6. Kakukktojás <span class="done-dot"></span></button>
+      <button class="nav-tab" data-view="quotes" onclick="switchView('quotes')">💬 7. Idézetek <span class="done-dot"></span></button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== KEZDŐLAP ==================== -->
+    <section id="view-home" class="view active">
+      <div class="welcome-banner">
+        <div>
+          <span class="badge crimson" style="margin-bottom:8px;">Csak az Előhang és az 1–6. ének!</span>
+          <h2>Készülj fel a Toldi-próbára, ifjú vitéz!</h2>
+          <p>
+            Járjuk be együtt Toldi Miklós útját a nagyfalusi kopár szíktől egészen a nádasig és az éjszakai búcsúig!
+            Oldd meg a <strong>7 játékos próbát</strong>, gyűjts csillagokat és lépj egyre feljebb a vitézi ranglétrán.
+            Ha szeretnéd előbb átismételni a tanultakat, nyisd meg a <strong>Tudástárat</strong>!
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-primary" onclick="switchView('plot')">⚔️ Induljon az 1. próba!</button>
+            <button class="btn btn-secondary" onclick="switchView('study')">📖 Tudástár (Rendszerező)</button>
+          </div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-label">
+            <span>Vitézi haladásod</span>
+            <span id="home-progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="home-progress-fill"></div>
+          </div>
+          <p style="font-size:0.83rem; color:var(--ink-muted); margin-top:8px;" id="home-rank-hint">
+            Gyűjts pontokat a próbákon a következő rangért!
+          </p>
+          <div class="rank-ladder" id="rank-ladder"></div>
+        </div>
+      </div>
+
+      <div class="station-grid" id="station-grid"></div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-secondary btn-sm" onclick="resetProgress()">🔄 Haladás nullázása</button>
+      </div>
+    </section>
+
+    <!-- ==================== TUDÁSTÁR ==================== -->
+    <section id="view-study" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>📖 Tudástár – Toldi 1–6. ének rendszerező</h2>
+            <p>Minden fontos ismeret egy helyen az Előhangról és az 1–6. énekről. Kattints a fejezetekre a kinyitáshoz!</p>
+          </div>
+          <span class="badge blue">Áttekintő &amp; ismétlő</span>
+        </div>
+
+        <details class="study-fold" open>
+          <summary>📌 1. Alapadatok, műfaj, források és verselés</summary>
+          <div class="fold-body">
+            <div class="study-grid">
+              <div class="study-card">
+                <h3>📚 A mű születése</h3>
+                <ul class="study-list">
+                  <li><strong>Szerző:</strong> Arany János</li>
+                  <li><strong>Keletkezése:</strong> 1846-ban írta a Kisfaludy Társaság pályázatára (1847-ben jelent meg, hatalmas sikert aratott, ez hozta meg Petőfi Sándor barátságát is).</li>
+                  <li><strong>Műfaja:</strong> <em>Elbeszélő költemény</em> (epikus műfaj: történetet mond el verses formában, hosszabb terjedelmű, lírai elemekkel).</li>
+                  <li><strong>Forrásai:</strong> Ilosvai Selymes Péter 16. századi históriás éneke, az édesapjától hallott mondák, Nagy Lajos király kora (lovagkor).</li>
+                </ul>
+              </div>
+              <div class="study-card">
+                <h3>🎵 Verselése és formája</h3>
+                <ul class="study-list">
+                  <li><strong>Ritmus:</strong> Ütemhangsúlyos, <strong>négyütemű felező tizenkettes</strong>.</li>
+                  <li><strong>Felépítése:</strong> 12 szótagos sorok, sormetszet (szünet) a 6. szótag után (<code>6 // 6</code>).</li>
+                  <li><strong>Rímképlet:</strong> Páros rím (<code>a a b b</code>).</li>
+                  <li><strong>Mottó:</strong> Minden ének elején egy-egy rövid jelige áll Ilosvai Selymes Péter históriás énekéből, amely utal az ének tartalmára.</li>
+                </ul>
+                <div class="rhythm-line">
+                  <span>Ég a nap-me-leg-től</span>
+                  <span class="caesura">//</span>
+                  <span>a ko-pár szík sar-ja</span>
+                  <span class="badge" style="margin-left:6px;">6 // 6</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="study-fold">
+          <summary>📜 2. Az Előhang és az 1–6. ének cselekménye, helyszínei, szerkezete</summary>
+          <div class="fold-body">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <span class="badge crimson">⏱️ Első fél nap: 1–3. ének • Helyszín: Nagyfalu (Toldi-birtok)</span>
+              <span class="badge green">⏱️ Bujdosás kezdete (3 nap + éjszaka): 4–6. ének • Helyszín: Nagyfalu környéke / Nádas, majd visszatérés éjjel</span>
+            </div>
+            <div class="canto-timeline">
+              <div class="canto-box">
+                <h4>Előhang (Lírai bevezetés)</h4>
+                <p>Megadja a mű alaphangulatát (nem tartozik szorosan a cselekmény időrendjéhez). A pásztortűz-hasonlattal megidézi a múltból a hatalmas erejű Toldi Miklós alakját.</p>
+                <div class="quote-mini">„Mint ha pásztortűz ég őszi éjszakákon…”</div>
+              </div>
+              <div class="canto-box">
+                <h4>1. ének – Előkészítés (Expozíció)</h4>
+                <p>Kopár nagyfalusi mező. A béresek horkolnak, Miklós a forróságban a vitézi életről álmodik. Arra vonul Laczfi Endre nádor hada; a nádor a ruhája alapján parasztnak hiszi („Hé, paraszt!”). Miklós fél kézzel emeli fel a nehéz petrencés rudat, és mutatja vele a budai utat.</p>
+                <div class="quote-mini">„Ég a napmelegtől a kopár szík sarja…”</div>
+              </div>
+              <div class="canto-box">
+                <h4>2. ének – Családi konfliktus</h4>
+                <p>Nagyfalu, Toldi-ház: hatalmas lakomára készülődés (<em>életkép</em>). Hazatért az álnok báty, Toldi György. Kineveti és gúnyolja Miklóst. Miklós kéri a jussát (pénzt, paripát, fegyvert) – György arcul csapja (<em>konfliktus</em>). Az édesanyjuk akadályozza meg a testvérgyilkosságot.</p>
+                <div class="quote-mini">„Forr epéd, hogy más is márt veled egy tálba…”</div>
+              </div>
+              <div class="canto-box">
+                <h4>3. ének – Bonyodalom</h4>
+                <p>Miklós búsan ül az udvar végében, a palánknál. György felhecceli vitézeit („túzok”). Dárdával dobálják a palánkot; egy dárda megsebzi Miklós vállát. Hirtelen haragjában elhajítja a malomkövet, ami agyonüti az egyik vitézt. György el akarja fogatni, Miklósnak menekülnie kell.</p>
+                <div class="quote-mini">„Repül a nehéz kő: ki tudja, hol áll meg?”</div>
+              </div>
+              <div class="canto-box">
+                <h4>4. ének – Kibontakozás (Nádas)</h4>
+                <p>Miklós három napig bujdosik a kiszáradt nádasban. Pillangóként érkezik hozzá az álom (<em>allegória</em>), éhét vadmadarak tojásával veri el. A 3. napon megtalálja a hűséges <strong>Bence</strong>, aki sült húst, fehér cipót, kulacs vörösbort és két almát hoz neki (<em>életkép</em>). Miklós elhatározza, hogy elindul a nagyvilágba.</p>
+                <div class="quote-mini">„Majd az édes álom pillangó képében…”</div>
+              </div>
+              <div class="canto-box">
+                <h4>5. ének – Farkaskaland (Epizód)</h4>
+                <p>Az éjszakai nádasban Miklós véletlenül rálép egy farkasfészekre. Rátámad az anya-, majd a hímfarkas. Puszta kézzel legyőzi mindkettőt. A farkasokról György jut eszébe – majdnem bosszút áll rajta, de a költő figyelmeztetése / lelkiismerete megállítja. A két farkast a vállára veszi.</p>
+                <div class="quote-mini">„…Állj meg, állj meg, Toldi! gyilkos a szándékod…”</div>
+              </div>
+              <div class="canto-box">
+                <h4>6. ének – Búcsú az édesanyától</h4>
+                <p>Éjjel visszatér a Toldi-házhoz. Lándzsákkal a földhöz szegezi az őrállók ruháját, a két farkast pedig György ágyára teszi figyelmeztetésül. Búcsút vesz síró édesanyjától (<em>életkép</em>), és elindul Budára, hogy a király bajnok katonája legyen. A kutyák felverik a házat, György üldözőbe veszi.</p>
+                <div class="quote-mini">„Felmegyek Budára bajnok katonának…”</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="study-fold">
+          <summary>🛡️ 3. Szereplők és próbatételek (1–6. ének)</summary>
+          <div class="fold-body">
+            <div class="study-grid">
+              <div class="study-card">
+                <h3>🤝 Akik segítik Miklóst</h3>
+                <ul class="study-list">
+                  <li><strong>Toldi Lőrincné (édesanya):</strong> Szerető, aggódó, ő védi meg Miklóst a bűntől (2. ének), ő küldi Bencét élelemmel (4. ének), és fájó szívvel búcsúzik tőle (6. ének).</li>
+                  <li><strong>Bence (öreg, hűséges szolga):</strong> Három napig keresi Miklóst a nádasban, étellel-itallal kínálja, maradásra kéri (4. ének).</li>
+                  <li><em>(Toldi Lőrinc – az elhunyt, vitéz édesapa emléke erőt és példát ad Miklósnak.)</em></li>
+                </ul>
+              </div>
+              <div class="study-card">
+                <h3>⚔️ Akik gátolják Miklóst</h3>
+                <ul class="study-list">
+                  <li><strong>Toldi György (álnok báty):</strong> Kapzsi, gőgös, kisemmizi öccsét, megüti (2. ének), rászabadítja vitézeit és el akarja fogatni (3., 6. ének).</li>
+                  <li><strong>György vitézei / szolgái:</strong> Kinevetik és dárdával dobálják Miklóst (3. ének), üldözik őt.</li>
+                </ul>
+              </div>
+              <div class="study-card">
+                <h3>⚖️ Semleges szereplők</h3>
+                <ul class="study-list">
+                  <li><strong>Laczfi Endre (nádorispán):</strong> Nem akarja bántani Miklóst; a ruházata alapján hiszi parasztnak („Hé, paraszt!”), sőt elcsodálkozik hatalmas erején (1. ének).</li>
+                  <li><strong>A béresek:</strong> A boglyák hűvösében horkolnak a nyári forróságban; sem nem segítik, sem nem bántják Miklóst (1. ének).</li>
+                </ul>
+              </div>
+              <div class="study-card">
+                <h3>💪 Fizikai próbák (1–6. ének)</h3>
+                <ul class="study-list">
+                  <li>A mezőn dolgozni a tűző forróságban (1. ének).</li>
+                  <li>A nehéz petrencés rúd fél kézzel való kitartása (1. ének).</li>
+                  <li>A dárda okozta seb elviselése (3. ének).</li>
+                  <li>A nehéz malomkő eldobása (3. ének).</li>
+                  <li>Éhség és éjszakai bujdosás a nádasban (4. ének).</li>
+                  <li>Küzdelem a két réti farkassal (5. ének).</li>
+                </ul>
+              </div>
+              <div class="study-card">
+                <h3>💔 Lelki próbák (1–6. ének)</h3>
+                <ul class="study-list">
+                  <li>Laczfi nádor „Hé, paraszt!” megszólítása miatti bántódás, szégyenérzet (1. ének).</li>
+                  <li>György pofonja és igazságtalansága (2. ének).</li>
+                  <li>A vitézek gúnyolódása (3. ének).</li>
+                  <li>A gyilkosság miatti bűntudat (3–4. ének).</li>
+                  <li>A bosszúvágy legyőzése Györggyel szemben (5–6. ének).</li>
+                  <li>Az édesanya féltése és a búcsú fájdalma (6. ének).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="study-fold">
+          <summary>✒️ 4. Tanult fogalmak és szóképek az 1–6. énekben</summary>
+          <div class="fold-body">
+            <div class="study-grid">
+              <div class="study-card">
+                <h3>📘 Epikai és szerkezeti fogalmak</h3>
+                <ul class="study-list">
+                  <li><strong>Mottó:</strong> Jelige, a fejezet elején álló rövid idézet (itt Ilosvaitól).</li>
+                  <li><strong>Előhang:</strong> Rövid, lírai bevezetés, amely megadja a mű alaphangulatát.</li>
+                  <li><strong>Ének:</strong> A nagyobb verses epikai művek fejezeteinek elnevezése.</li>
+                  <li><strong>Konfliktus:</strong> Ellentétes erők összecsapása (pl. a pofon a 2. énekben).</li>
+                  <li><strong>Fordulópont:</strong> A főhős életében bekövetkező nagy változás; olyan döntő esemény, amely váratlan, új irányba tereli a cselekményt.</li>
+                  <li><strong>Epizód:</strong> Önmagában zárt, kerek történet a fő cselekményszál mellett, késlelteti a főcselekményt, de új tulajdonságokat mutat meg a főhősről (pl. farkaskaland – 5. ének).</li>
+                  <li><strong>Életkép:</strong> A mindennapi életből vett, hangulatos jelenet (pl. lakomakészülődés – 2. ének, Bencével eszegetés – 4. ének, búcsú az édesanyától – 6. ének).</li>
+                </ul>
+              </div>
+              <div class="study-card">
+                <h3>🎨 Szóképek, költői eszközök</h3>
+                <ul class="study-list">
+                  <li><strong>Hasonlat:</strong> Két dolog összehasonlítása közös tulajdonság alapján (<em>mint, mintha</em>) – pl. „Mint a hímszarvas, kit vadász sérte nyillal…”, „Mint komor bikáé, olyan a járása”.</li>
+                  <li><strong>Metafora:</strong> Két fogalom közvetlen, szoros azonosítása (kötőszó nélkül) – pl. „szive égő katlan”, „ökle csontos buzogánya”, „élő tilalomfa”.</li>
+                  <li><strong>Megszemélyesítés:</strong> Élettelen dolog vagy elvont fogalom felruházása emberi tulajdonságokkal – pl. „Ösztövér kútágas… mélyen néz a kútba”, „A kulacs sikoltott”, „a kínos éhség… fölverte”.</li>
+                  <li><strong>Allegória:</strong> Összetett költői kép, amely egy elvont fogalmat hosszabb gondolatsoron át, képszerűen ábrázol – pl. az <strong>Álom-allegória</strong> a 4. énekben (tarka köntösű pillangó).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 1. CSELEKMÉNY (SORBARENDEZÉS) ==================== -->
+    <section id="view-plot" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>📜 1. próba: A cselekmény fonala (Sorbarendezés)</h2>
+            <p>Rendezd pontos időrendbe az eseményeket! Húzhatod egérrel a kártyákat, vagy használhatod a ▲ / ▼ gombokat is.</p>
+          </div>
+          <span class="badge crimson" id="plot-score-badge">0 / 2 kör kész</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" id="plot-tab-0" onclick="loadPlotRound(0)">1. kör: 1–3. ének (Első fél nap)</button>
+          <button class="subtab" id="plot-tab-1" onclick="loadPlotRound(1)">2. kör: 4–6. ének (Bujdosás és búcsú)</button>
+        </div>
+
+        <div class="sort-list" id="plot-list"></div>
+
+        <div class="action-row" style="justify-content:flex-start;">
+          <button class="btn btn-primary" onclick="checkPlotOrder()">✅ Sorrend ellenőrzése</button>
+          <button class="btn btn-secondary" onclick="shuffleCurrentPlot()">🔀 Újrakeverés</button>
+          <button class="btn btn-gold" id="plot-next-btn" style="display:none;" onclick="loadPlotRound(1)">Tovább a 2. körre ➡️</button>
+        </div>
+        <div class="feedback" id="plot-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SZEREPLŐK ==================== -->
+    <section id="view-chars" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>🛡️ 2. próba: Szereplők világa</h2>
+            <p>Sorold be, ki segíti, ki gátolja Toldi Miklóst, és ki semleges szereplő, majd találd ki a szereplőket a leírások alapján!</p>
+          </div>
+          <span class="badge blue" id="chars-score-badge">2 részfeladat</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" id="chars-tab-sort" onclick="switchCharsMode('sort')">A) Segítők, Semlegesek vagy Gátlók?</button>
+          <button class="subtab" id="chars-tab-who" onclick="switchCharsMode('who')">B) Ki vagyok én? (Szereplőfelismerő)</button>
+        </div>
+
+        <!-- Mode A: Bucket sort -->
+        <div id="chars-mode-sort">
+          <div class="quiz-meta">
+            <span id="char-sort-progress">Kártya: 1 / 7</span>
+            <span>Kattints a megfelelő dobozra!</span>
+          </div>
+          <div class="prompt-card" id="char-sort-card"></div>
+          <div class="bucket-arena three-cols">
+            <div class="bucket clickable" onclick="answerCharBucket('help')" style="border-color:#9bd3b2;">
+              <h4 style="color:var(--green);">🤝 Miklós segítői</h4>
+              <p style="font-size:0.84rem; color:var(--ink-muted);">Akik szeretik, féltik, támogatják vagy példát adnak neki.</p>
+              <div class="bucket-items" id="bucket-help"></div>
+            </div>
+            <div class="bucket clickable" onclick="answerCharBucket('neutral')" style="border-color:#acc8e4;">
+              <h4 style="color:var(--blue);">⚖️ Semleges szereplők</h4>
+              <p style="font-size:0.84rem; color:var(--ink-muted);">Akik nem akarnak ártani neki, de nem is segítik a sorsát.</p>
+              <div class="bucket-items" id="bucket-neutral"></div>
+            </div>
+            <div class="bucket clickable" onclick="answerCharBucket('hinder')" style="border-color:#ebb3b3;">
+              <h4 style="color:var(--crimson);">⚔️ Miklós gátlói</h4>
+              <p style="font-size:0.84rem; color:var(--ink-muted);">Akik szándékosan kisemmizik, gúnyolják vagy bántják őt.</p>
+              <div class="bucket-items" id="bucket-hinder"></div>
+            </div>
+          </div>
+          <div class="feedback" id="char-sort-feedback"></div>
+        </div>
+
+        <!-- Mode B: Who am I -->
+        <div id="chars-mode-who" style="display:none;">
+          <div class="quiz-meta">
+            <span id="char-who-progress">Kérdés: 1 / 6</span>
+            <span id="char-who-streak"></span>
+          </div>
+          <div class="prompt-card" id="char-who-card"></div>
+          <div class="options-grid" id="char-who-options"></div>
+          <div class="feedback" id="char-who-feedback"></div>
+          <div class="action-row" id="char-who-next-wrap" style="display:none;">
+            <button class="btn btn-primary" onclick="nextCharWho()">Következő szereplő ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HELYSZÍNEK ==================== -->
+    <section id="view-places" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>🗺️ 3. próba: Helyszínek az 1–6. énekben</h2>
+            <p>Olvasd el az eseményt vagy leírást, és válaszd ki a térképről, pontosan HOL történt!</p>
+          </div>
+          <span class="badge green" id="places-score-badge">0 / 8</span>
+        </div>
+
+        <div class="quiz-meta">
+          <span id="places-progress">Helyszín: 1 / 8</span>
+          <span id="places-streak"></span>
+        </div>
+
+        <div class="prompt-card" id="places-prompt"></div>
+        <div class="loc-grid" id="places-grid"></div>
+        <div class="feedback" id="places-feedback"></div>
+        <div class="action-row" id="places-next-wrap" style="display:none;">
+          <button class="btn btn-primary" onclick="nextPlaceQuestion()">Következő helyszín ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FOGALMAK ÉS KÖLTŐI ESZKÖZÖK ==================== -->
+    <section id="view-concepts" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>✒️ 4. próba: Fogalom-kovács &amp; Szóképek</h2>
+            <p>Párosítsd a tanult irodalmi fogalmakat a meghatározásukkal, majd ismerd fel a szóképeket az 1–6. ének soraiban!</p>
+          </div>
+          <span class="badge purple" id="concepts-score-badge">2 részfeladat</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" id="concepts-tab-match" onclick="switchConceptsMode('match')">A) Fogalompárosító</button>
+          <button class="subtab" id="concepts-tab-tropes" onclick="switchConceptsMode('tropes')">B) Szókép- és verselés-vadász</button>
+        </div>
+
+        <!-- Mode A: Matching -->
+        <div id="concepts-mode-match">
+          <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:10px;">
+            Kattints először egy <strong>fogalomra</strong> (bal oldalon), majd a hozzá tartozó <strong>meghatározásra</strong> (jobb oldalon)!
+          </p>
+          <div class="match-grid">
+            <div class="match-col" id="match-terms"></div>
+            <div class="match-col" id="match-defs"></div>
+          </div>
+          <div class="feedback" id="match-feedback"></div>
+          <div class="action-row" id="match-done-wrap" style="display:none;">
+            <button class="btn btn-gold" onclick="switchConceptsMode('tropes')">Tovább a Szókép-vadászatra ➡️</button>
+            <button class="btn btn-secondary" onclick="initConceptsMatch()">🔀 Újrajátszás</button>
+          </div>
+        </div>
+
+        <!-- Mode B: Tropes & Versification quiz -->
+        <div id="concepts-mode-tropes" style="display:none;">
+          <div class="quiz-meta">
+            <span id="trope-progress">Kérdés: 1 / 8</span>
+            <span id="trope-streak"></span>
+          </div>
+          <div class="prompt-card" id="trope-card"></div>
+          <div class="options-grid" id="trope-options"></div>
+          <div class="feedback" id="trope-feedback"></div>
+          <div class="action-row" id="trope-next-wrap" style="display:none;">
+            <button class="btn btn-primary" onclick="nextTropeQuestion()">Következő feladat ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SZERKEZETI ELEMEK & PRÓBATÉTELEK ==================== -->
+    <section id="view-structure" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>🏛️ 5. próba: Szerkezet és próbatételek (1–6. ének)</h2>
+            <p>Rendszerezd az 1–6. ének szerkezeti egységeit, idő- és térbeli felépítését, valamint Miklós fizikai és lelki próbáit!</p>
+          </div>
+          <span class="badge blue" id="structure-score-badge">2 részfeladat</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" id="struct-tab-quiz" onclick="switchStructMode('quiz')">A) Szerkezeti építő (1–6. ének)</button>
+          <button class="subtab" id="struct-tab-trials" onclick="switchStructMode('trials')">B) Fizikai vagy Lelki próba?</button>
+        </div>
+
+        <!-- Mode A: Structure Quiz -->
+        <div id="struct-mode-quiz">
+          <div class="quiz-meta">
+            <span id="struct-progress">Kérdés: 1 / 7</span>
+            <span id="struct-streak"></span>
+          </div>
+          <div class="prompt-card" id="struct-card"></div>
+          <div class="options-grid" id="struct-options"></div>
+          <div class="feedback" id="struct-feedback"></div>
+          <div class="action-row" id="struct-next-wrap" style="display:none;">
+            <button class="btn btn-primary" onclick="nextStructQuestion()">Következő kérdés ➡️</button>
+          </div>
+        </div>
+
+        <!-- Mode B: Physical vs Mental Trials -->
+        <div id="struct-mode-trials" style="display:none;">
+          <div class="quiz-meta">
+            <span id="trial-progress">Próbatétel: 1 / 10</span>
+            <span>Válaszd ki, milyen típusú próba éri Miklóst az 1–6. énekben!</span>
+          </div>
+          <div class="prompt-card" id="trial-card"></div>
+          <div class="bucket-arena">
+            <div class="bucket clickable" onclick="answerTrial('phys')" style="border-color:#ecc976;">
+              <h4 style="color:#996507;">💪 Fizikai próbatétel</h4>
+              <p style="font-size:0.84rem; color:var(--ink-muted);">Testi erőt, ügyességet vagy fájdalomtűrést próbára tevő helyzet.</p>
+              <div class="bucket-items" id="bucket-phys"></div>
+            </div>
+            <div class="bucket clickable" onclick="answerTrial('soul')" style="border-color:#cfb7eb;">
+              <h4 style="color:var(--purple);">💔 Lelki próbatétel</h4>
+              <p style="font-size:0.84rem; color:var(--ink-muted);">Érzelmi megterhelés, sértés, bűntudat, önuralom vagy búcsú.</p>
+              <div class="bucket-items" id="bucket-soul"></div>
+            </div>
+          </div>
+          <div class="feedback" id="trial-feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. KAKUKKTOJÁS ==================== -->
+    <section id="view-odd" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>🥚 6. próba: Kakukktojás-vadászat</h2>
+            <p>Minden sorban 4 állítás van, de <strong>egyik nem illik a többi közé</strong>! Kattints a kakukktojásra!</p>
+          </div>
+          <span class="badge" id="odd-score-badge">0 / 10</span>
+        </div>
+
+        <div class="quiz-meta">
+          <span id="odd-progress">Feladvány: 1 / 10</span>
+          <span id="odd-streak"></span>
+        </div>
+
+        <div class="prompt-card" id="odd-prompt"></div>
+        <div class="options-grid" id="odd-options"></div>
+        <div class="feedback" id="odd-feedback"></div>
+        <div class="action-row" id="odd-next-wrap" style="display:none;">
+          <button class="btn btn-primary" onclick="nextOddQuestion()">Következő kakukktojás ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. IDÉZETEK VÁLOGATÁSA ==================== -->
+    <section id="view-quotes" class="view">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>💬 7. próba: Idézetek válogatása – énekek szerint</h2>
+            <p>Olvasd el a verses idézetet, és sorold be a megfelelő énekhez (Előhang és 1–6. ének)!</p>
+          </div>
+          <span class="badge crimson" id="quotes-score-badge">0 / 12</span>
+        </div>
+
+        <div class="quiz-meta">
+          <span id="quotes-progress">Idézet: 1 / 12</span>
+          <span id="quotes-streak"></span>
+        </div>
+
+        <div class="prompt-card" id="quotes-card"></div>
+        <p style="text-align:center; font-size:0.86rem; color:var(--ink-muted); font-weight:700;">Melyik részből származik ez az idézet?</p>
+        <div class="canto-btns" id="quotes-canto-btns"></div>
+        <div class="feedback" id="quotes-feedback"></div>
+        <div class="action-row" id="quotes-next-wrap" style="display:none;">
+          <button class="btn btn-primary" onclick="nextQuoteQuestion()">Következő idézet ➡️</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Vitézi Oklevél Modal -->
+  <div class="modal-backdrop" id="cert-modal" onclick="if(event.target===this) closeCertModal()">
+    <div class="cert-modal">
+      <div style="font-size:46px;">🏆</div>
+      <span class="badge">Arany János: Toldi (1–6. ének)</span>
+      <h2>Vitézi Oklevél</h2>
+      <p style="font-size:0.93rem; color:var(--ink-muted);">Ezt az elismerést kiérdemelte:</p>
+      <input type="text" class="cert-name-input" id="student-name" placeholder="Írd be a neved..." oninput="saveStudentName()" />
+      <div style="background:#fff; border:1.5px solid var(--border); border-radius:14px; padding:14px; margin:12px 0;">
+        <div style="font-size:1.25rem; font-weight:800; color:var(--crimson-dark);" id="cert-rank">🌾 Béreslegény</div>
+        <div style="font-size:0.95rem; margin-top:4px;" id="cert-stats">Összpontszám: 0 pont • Teljesített próbák: 0 / 7</div>
+        <div style="font-size:1.25rem; margin-top:6px; letter-spacing:3px;" id="cert-stars"></div>
+      </div>
+      <p style="font-size:0.85rem; color:var(--ink-muted); font-style:italic;">
+        „Semmi baj! az néki a tulajdonsága, / Hogy, ha nő veszélye, nő a bátorsága.”
+      </p>
+      <div class="action-row">
+        <button class="btn btn-gold" onclick="window.print()">🖨️ Nyomtatás</button>
+        <button class="btn btn-secondary" onclick="closeCertModal()">Bezárás</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       STATE, RANKS, AUDIO & CONFETTI
+    ============================================================ */
+    const STORAGE_KEY = 'toldi_1_6_progress_v1';
+
+    const RANKS = [
+      { min: 0,   label: '🌾 Béreslegény' },
+      { min: 80,  label: '🌿 Bojtár' },
+      { min: 180, label: '🛡️ Apród' },
+      { min: 300, label: '⚔️ Vitézjelölt' },
+      { min: 440, label: '🦅 Levente' },
+      { min: 580, label: '👑 Aranyos Bajnok' }
+    ];
+
+    const STATIONS = [
+      { id: 'plot',      num: 1, icon: '📜', title: 'A cselekmény fonala',    desc: 'Rendezd időrendbe az 1–3. és a 4–6. ének legfontosabb eseményeit!', accent: '#a82828' },
+      { id: 'chars',     num: 2, icon: '🛡️', title: 'Szereplők világa',       desc: 'Válogasd szét a segítőket, a gátlókat és a semleges szereplőket, majd ismerd fel őket!', accent: '#2b547e' },
+      { id: 'places',    num: 3, icon: '🗺️', title: 'Helyszínek térképe',     desc: 'Kopár szík, udvar, nádas vagy hálószoba? Találd meg, hol történt!', accent: '#2c6e49' },
+      { id: 'concepts',  num: 4, icon: '✒️', title: 'Fogalmak és szóképek',   desc: 'Párosítsd a tanult fogalmakat, és vadássz hasonlatokra, metaforákra, allegóriára!', accent: '#6b3fa0' },
+      { id: 'structure', num: 5, icon: '🏛️', title: 'Szerkezet és próbák',    desc: 'Expozíció, bonyodalom, kibontakozás + fizikai és lelki próbatételek.', accent: '#c88a19' },
+      { id: 'odd',       num: 6, icon: '🥚', title: 'Kakukktojás-vadászat',   desc: '10 ravasz feladvány: keresd meg, melyik állítás nem illik a többi közé!', accent: '#b84a1b' },
+      { id: 'quotes',    num: 7, icon: '💬', title: 'Idézetek énekek szerint', desc: 'Sorold be a híres Toldi-sorokat az Előhang és az 1–6. ének közé!', accent: '#8e244d' }
+    ];
+
+    let state = {
+      xp: 0,
+      sound: true,
+      studentName: '',
+      stars: { plot: 0, chars: 0, places: 0, concepts: 0, structure: 0, odd: 0, quotes: 0 }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, stars: { ...state.stars, ...(parsed.stars || {}) } };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getRank(xp) {
+      let current = RANKS[0];
+      for (const r of RANKS) {
+        if (xp >= r.min) current = r;
+      }
+      return current;
+    }
+
+    function addXP(points) {
+      const prevRank = getRank(state.xp).label;
+      state.xp += points;
+      saveState();
+      updateHeaderUI();
+      const newRank = getRank(state.xp).label;
+      if (newRank !== prevRank) {
+        playTone('fanfare');
+        launchConfetti();
+      }
+    }
+
+    function setStationStars(stationId, starCount) {
+      if (starCount > (state.stars[stationId] || 0)) {
+        state.stars[stationId] = starCount;
+        saveState();
+      }
+      updateHeaderUI();
+      renderHomeGrid();
+    }
+
+    function resetProgress() {
+      if (!confirm('Biztosan nullázod az eddigi pontjaidat és csillagaidat?')) return;
+      state.xp = 0;
+      state.stars = { plot: 0, chars: 0, places: 0, concepts: 0, structure: 0, odd: 0, quotes: 0 };
+      saveState();
+      updateHeaderUI();
+      renderHomeGrid();
+      initAllModules();
+    }
+
+    /* Simple Web Audio API chimes (no external files) */
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const playNote = (freq, start, dur, wave = 'triangle', gainVal = 0.12) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(gainVal, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+        if (type === 'ok') {
+          playNote(523.25, now, 0.14);
+          playNote(659.25, now + 0.09, 0.22);
+        } else if (type === 'err') {
+          playNote(220, now, 0.18, 'sawtooth', 0.07);
+          playNote(185, now + 0.11, 0.22, 'sawtooth', 0.07);
+        } else if (type === 'fanfare') {
+          playNote(523.25, now, 0.14);
+          playNote(659.25, now + 0.1, 0.14);
+          playNote(783.99, now + 0.2, 0.18);
+          playNote(1046.5, now + 0.32, 0.38);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      saveState();
+      updateHeaderUI();
+    }
+
+    /* Confetti burst */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#a82828', '#eab308', '#2c6e49', '#2b547e', '#f59e0b', '#ffffff'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 140,
+        r: 4 + Math.random() * 5,
+        dx: (Math.random() - 0.5) * 4,
+        dy: 2.5 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        drot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.rot += p.drot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 115) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ============================================================
+       NAVIGATION & HEADER UI
+    ============================================================ */
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderUI() {
+      const rank = getRank(state.xp);
+      document.getElementById('rank-badge').textContent = rank.label;
+      document.getElementById('xp-badge').textContent = `⭐ ${state.xp} pont`;
+      const doneCount = Object.values(state.stars).filter(s => s > 0).length;
+      document.getElementById('done-badge').textContent = `🛡️ ${doneCount} / 7 próba`;
+      document.getElementById('sound-toggle').textContent = state.sound ? '🔊 Hang: BE' : '🔇 Hang: KI';
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const id = tab.dataset.view;
+        if (state.stars[id] > 0) tab.classList.add('completed');
+        else tab.classList.remove('completed');
+      });
+
+      const pct = Math.round((doneCount / 7) * 100);
+      document.getElementById('home-progress-pct').textContent = `${pct}% (${doneCount}/7)`;
+      document.getElementById('home-progress-fill').style.width = `${pct}%`;
+
+      const nextRank = RANKS.find(r => r.min > state.xp);
+      document.getElementById('home-rank-hint').textContent = nextRank
+        ? `Még ${nextRank.min - state.xp} pont kell a következő ranghoz: ${nextRank.label}`
+        : 'Gratulálunk! Elérted a legmagasabb vitézi rangot! 👑';
+
+      document.getElementById('rank-ladder').innerHTML = RANKS.map(r =>
+        `<span class="rank-step ${state.xp >= r.min ? 'reached' : ''}">${r.label}</span>`
+      ).join('');
+    }
+
+    function renderHomeGrid() {
+      const grid = document.getElementById('station-grid');
+      grid.innerHTML = STATIONS.map(st => {
+        const sc = state.stars[st.id] || 0;
+        const starsHtml = [1, 2, 3].map(i => `<span class="${i <= sc ? 'lit' : ''}">★</span>`).join('');
+        const statusText = sc === 0 ? 'Kezdés ➡️' : (sc === 3 ? 'Tökéletes! Újrajátszás ↻' : 'Fejlesztés ↻');
+        return `
+          <div class="station-card" style="--accent:${st.accent}" onclick="switchView('${st.id}')">
+            <div>
+              <div class="station-top">
+                <div class="station-icon">${st.icon}</div>
+                <div class="stars" title="${sc} / 3 csillag">${starsHtml}</div>
+              </div>
+              <h3 style="margin-top:10px;">${st.num}. ${st.title}</h3>
+              <p style="margin-top:5px;">${st.desc}</p>
+            </div>
+            <div class="station-footer">
+              <span>${sc > 0 ? '✅ Teljesítve' : '⏳ Még hátravan'}</span>
+              <span>${statusText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCertModal() {
+      const rank = getRank(state.xp);
+      const doneCount = Object.values(state.stars).filter(s => s > 0).length;
+      const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+      document.getElementById('student-name').value = state.studentName || '';
+      document.getElementById('cert-rank').textContent = rank.label;
+      document.getElementById('cert-stats').textContent = `Összpontszám: ${state.xp} pont • Teljesített próbák: ${doneCount} / 7 • Csillagok: ${totalStars} / 21`;
+      document.getElementById('cert-stars').textContent = '★'.repeat(Math.min(7, doneCount)) + '☆'.repeat(Math.max(0, 7 - doneCount));
+      document.getElementById('cert-modal').classList.add('open');
+    }
+
+    function closeCertModal() {
+      document.getElementById('cert-modal').classList.remove('open');
+    }
+
+    function saveStudentName() {
+      state.studentName = document.getElementById('student-name').value;
+      saveState();
+    }
+
+    /* ============================================================
+       MODULE 1: CSELEKMÉNY – SORBARENDEZŐS FELADAT (1–6. ÉNEK)
+    ============================================================ */
+    const PLOT_ROUNDS = [
+      {
+        title: '1–3. ének (Első fél nap Nagyfaluban)',
+        items: [
+          { id: 'p1', text: 'Miklós a forró nyári napon a mezőn álmodozik a vitézi életről, míg a béresek a boglyák hűvösében horkolnak.', hint: '1. ének eleje' },
+          { id: 'p2', text: 'Laczfi Endre nádor „Hé, paraszt!” szavakkal kérdi az utat, mire Miklós fél kézzel emeli fel a nehéz petrencés rudat.', hint: '1. ének' },
+          { id: 'p3', text: 'Nagyfaluban hatalmas lakomára készülődnek a konyhában, mert hazatért a gőgös báty, Toldi György.', hint: '2. ének eleje' },
+          { id: 'p4', text: 'Miklós követeli a jussát (pénzt, paripát, fegyvert), mire György arcul csapja – csak édesanyjuk menti meg Györgyöt öccse haragjától.', hint: '2. ének vége' },
+          { id: 'p5', text: 'György az udvar végében búsuló Miklósra uszítja vitézeit, akik dárdával dobálják a palánkot, és megsebzik Miklós vállát.', hint: '3. ének' },
+          { id: 'p6', text: 'Miklós dühében elhajítja a nehéz malomkövet, ami agyonüti az egyik vitézt – menekülnie kell az apai házból.', hint: '3. ének vége (Bonyodalom)' }
+        ]
+      },
+      {
+        title: '4–6. ének (Bujdosás a nádasban és búcsú)',
+        items: [
+          { id: 'p7', text: 'Miklós a kiszáradt nádasban bujdosik; hajnalban pillangóként száll szemére az álom, éhét pedig vadmadarak tojásával veri el.', hint: '4. ének eleje' },
+          { id: 'p8', text: 'A harmadik napon megtalálja őt Bence, a hűséges öreg szolga, és sült hússal, cipóval, borral, két almával kínálja.', hint: '4. ének közepe' },
+          { id: 'p9', text: 'Az éjszakai nádasban Miklós rálép egy farkasfészekre, és puszta kézzel legyőzi a rátámadó anya- és hímfarkast.', hint: '5. ének (Farkaskaland)' },
+          { id: 'p10', text: 'Miklósban fellángol a bosszúvágy bátyja ellen, de legyőzi a gyilkos gondolatot, és a két farkast a vállára veszi.', hint: '5. ének vége' },
+          { id: 'p11', text: 'Éjjel visszatér a Toldi-házhoz: az őrállók ruháját lándzsákkal a földhöz szegezi, a két farkast pedig György ágyára teszi.', hint: '6. ének eleje' },
+          { id: 'p12', text: 'Könnyes búcsút vesz édesanyjától, majd a kutyák ugatása és György embereinek üldözése közepette elindul Budára.', hint: '6. ének vége' }
+        ]
+      }
+    ];
+
+    let plotRoundIdx = 0;
+    let plotCurrentOrder = [];
+    let plotCompletedRounds = [false, false];
+    let plotAttempts = [0, 0];
+    let dragSrcIdx = null;
+
+    function loadPlotRound(idx) {
+      plotRoundIdx = idx;
+      document.getElementById('plot-tab-0').classList.toggle('active', idx === 0);
+      document.getElementById('plot-tab-1').classList.toggle('active', idx === 1);
+      document.getElementById('plot-next-btn').style.display = 'none';
+      const fb = document.getElementById('plot-feedback');
+      fb.className = 'feedback';
+      fb.textContent = '';
+
+      let items = PLOT_ROUNDS[idx].items.slice();
+      do {
+        items = shuffle(items);
+      } while (items.every((it, i) => it.id === PLOT_ROUNDS[idx].items[i].id));
+      plotCurrentOrder = items;
+      renderPlotList();
+    }
+
+    function shuffleCurrentPlot() {
+      loadPlotRound(plotRoundIdx);
+    }
+
+    function renderPlotList(checked = false) {
+      const correctOrder = PLOT_ROUNDS[plotRoundIdx].items;
+      const list = document.getElementById('plot-list');
+      list.innerHTML = plotCurrentOrder.map((item, idx) => {
+        let cls = '';
+        if (checked) {
+          cls = item.id === correctOrder[idx].id ? 'correct' : 'wrong';
+        }
+        return `
+          <div class="sort-item ${cls}" draggable="true" data-idx="${idx}"
+               ondragstart="onPlotDragStart(event, ${idx})"
+               ondragover="onPlotDragOver(event)"
+               ondragleave="onPlotDragLeave(event)"
+               ondrop="onPlotDrop(event, ${idx})"
+               ondragend="onPlotDragEnd(event)">
+            <div class="sort-num">${idx + 1}.</div>
+            <div class="sort-text">
+              <div>${item.text}</div>
+              <div class="sort-canto-hint">📍 ${item.hint}</div>
+            </div>
+            <div class="sort-controls">
+              <button class="move-btn" onclick="movePlotItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Feljebb">▲</button>
+              <button class="move-btn" onclick="movePlotItem(${idx}, 1)" ${idx === plotCurrentOrder.length - 1 ? 'disabled' : ''} title="Lejjebb">▼</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function movePlotItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= plotCurrentOrder.length) return;
+      [plotCurrentOrder[idx], plotCurrentOrder[target]] = [plotCurrentOrder[target], plotCurrentOrder[idx]];
+      renderPlotList(false);
+    }
+
+    function onPlotDragStart(e, idx) {
+      dragSrcIdx = idx;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    function onPlotDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+    function onPlotDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+    function onPlotDrop(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (dragSrcIdx === null || dragSrcIdx === targetIdx) return;
+      const [moved] = plotCurrentOrder.splice(dragSrcIdx, 1);
+      plotCurrentOrder.splice(targetIdx, 0, moved);
+      dragSrcIdx = null;
+      renderPlotList(false);
+    }
+    function onPlotDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      dragSrcIdx = null;
+    }
+
+    function checkPlotOrder() {
+      plotAttempts[plotRoundIdx]++;
+      const correctOrder = PLOT_ROUNDS[plotRoundIdx].items;
+      let right = 0;
+      plotCurrentOrder.forEach((it, i) => {
+        if (it.id === correctOrder[i].id) right++;
+      });
+      renderPlotList(true);
+      const fb = document.getElementById('plot-feedback');
+      if (right === correctOrder.length) {
+        playTone('ok');
+        let xpMsg = '';
+        if (!plotCompletedRounds[plotRoundIdx]) {
+          plotCompletedRounds[plotRoundIdx] = true;
+          addXP(45);
+          xpMsg = ' (+45 pont)';
+        }
+        const doneCnt = plotCompletedRounds.filter(Boolean).length;
+        document.getElementById('plot-score-badge').textContent = `${doneCnt} / 2 kör kész`;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>🎉 Hibátlan időrend!</strong> Pontosan ismered a ${PLOT_ROUNDS[plotRoundIdx].title} eseményeit!${xpMsg}`;
+        if (plotRoundIdx === 0) {
+          document.getElementById('plot-next-btn').style.display = 'inline-flex';
+        }
+        if (doneCnt === 2) {
+          const totalAtt = plotAttempts[0] + plotAttempts[1];
+          const stars = totalAtt <= 2 ? 3 : (totalAtt <= 4 ? 2 : 1);
+          setStationStars('plot', stars);
+          playTone('fanfare');
+          launchConfetti();
+        }
+      } else {
+        playTone('err');
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Még nem teljesen pontos!</strong> ${right} / ${correctOrder.length} esemény van a jó helyen. A piros kártyákat mozgasd át a megfelelő sorszámra!`;
+      }
+    }
+
+    /* ============================================================
+       MODULE 2: SZEREPLŐK (A: SEGÍTŐK/GÁTLÓK + B: KI VAGYOK ÉN?)
+    ============================================================ */
+    const CHAR_BUCKETS = [
+      { name: 'Toldi Lőrincné (édesanya)', clue: 'Szerető szívvel védi Miklóst, és élelmet küld neki a nádasba.', type: 'help', note: 'Miklós legfőbb segítője és oltalmazója.' },
+      { name: 'Toldi György', clue: 'Gőgös báty, aki kisemmizi öccsét, pofon üti, majd el akarja fogatni.', type: 'hinder', note: 'Szándékosan gátolja és tönkre akarja tenni öccsét.' },
+      { name: 'Bence', clue: 'Három napig keresi kis gazdáját a nádasban, tarsolyában cipót, húst és bort visz.', type: 'help', note: 'Hűséges öreg szolga, aki mindenben segíti Miklóst.' },
+      { name: 'Laczfi Endre nádor', clue: '„Hé, paraszt!” – így kérdi az utat, mert a ruhájából kiindulva parasztnak hiszi Miklóst, de nem akarja bántani, sőt csodálja az erejét.', type: 'neutral', note: 'Semleges szereplő: nem rosszindulatból szólítja parasztnak, hanem a ruhája miatt hiszi annak.' },
+      { name: 'A béresek', clue: 'A boglyák hűvösében horkolnak a nyári forróságban az 1. énekben.', type: 'neutral', note: 'Semleges szereplők: nem segítik, de nem is bántják Miklóst.' },
+      { name: 'György vitézei / szolgái', clue: 'Kinevetik a búsuló Miklóst, és dárdával dobálják a palánkot körülötte.', type: 'hinder', note: 'György parancsára hergelik és bántják Miklóst.' },
+      { name: 'Toldi Lőrinc (elhunyt édesapa)', clue: 'Egykori vitézségének emléke erőt és példát ad Miklósnak, hogy bajnok katona legyen.', type: 'help', note: 'Példaképe erőt és kitartást ad Miklósnak.' }
+    ];
+
+    const CHAR_WHO = [
+      {
+        clue: '„Délcegen megűli sárga paripáját, / Sok nehéz aranyhím terheli ruháját…” – Ő kérdezi hetykén Miklóstól a budai utat az 1. énekben.',
+        answer: 'Laczfi Endre nádor',
+        options: ['Laczfi Endre nádor', 'Toldi György', 'Toldi Lőrinc', 'Bence'],
+        explain: 'Laczfi Endre nádorispán serege vonul át a nagyfalusi határban az 1. énekben.'
+      },
+      {
+        clue: 'Negyvenedmagával érkezik haza Nagyfaluba, „renyhe sáska népnek pusztító fajával”, hogy a haszon felét felélje, másik felét tarsolyába tegye.',
+        answer: 'Toldi György',
+        options: ['Toldi György', 'Laczfi Endre nádor', 'Toldi Miklós', 'Egy királyi vitéz'],
+        explain: 'Toldi György az elsőszülött fiú, aki a királyi udvarban henyél, öccsét pedig a béresek közé taszítja.'
+      },
+      {
+        clue: '„Asztalt is terített, csak úgy hevenyéből, / Az üres tarsolyból, meg a födeléből…” – Csillagos bicskájával kínálja kisebbik gazdáját.',
+        answer: 'Bence',
+        options: ['Bence', 'Toldi Lőrincné', 'Egy béres', 'Toldi György'],
+        explain: 'Bence a régi, hűséges öreg szolga, aki a 4. énekben rátalál Miklósra a nádasban.'
+      },
+      {
+        clue: 'Testével takarja Györgyöt a 2. énekben, „pedig nem is Györgyöt, hanem Miklóst félti” – attól, hogy öccse testvérgyilkossá válna.',
+        answer: 'Toldi Lőrincné',
+        options: ['Toldi Lőrincné', 'Bence', 'Egy fehércseléd', 'Toldi Lőrinc'],
+        explain: 'Az édesanya önfeláldozó szeretete akadályozza meg a végzetes ütést a 2. énekben.'
+      },
+      {
+        clue: 'Még „legénytoll sem pehelyzik állán”, mégis fél kézzel, rezzenéstelenül tartja ki a szörnyű petrencés rudat, és puszta kézzel győz le két farkast.',
+        answer: 'Toldi Miklós',
+        options: ['Toldi Miklós', 'Toldi György', 'Laczfi Endre nádor', 'Bence'],
+        explain: 'Toldi Miklós a mű fiatal, rendkívüli testi erejű és tiszta lelkű főhőse.'
+      },
+      {
+        clue: 'Már nem él, mégis többször emlegetik az 1–6. énekben: Bence a tűzhelynél sokszor mesélt egykori vitézségéről, és Miklós méltó akar lenni a nevéhez.',
+        answer: 'Toldi Lőrinc (édesapa)',
+        options: ['Toldi Lőrinc (édesapa)', 'Laczfi Endre nádor', 'Ilosvai Selymes Péter', 'Bence'],
+        explain: 'Toldi Lőrinc volt a fiúk vitéz édesapja; Miklós az ő örökségéhez méltón indul Budára.'
+      }
+    ];
+
+    let charSortQueue = [];
+    let charSortIdx = 0;
+    let charSortErrors = 0;
+    let charSortDone = false;
+
+    let charWhoQueue = [];
+    let charWhoIdx = 0;
+    let charWhoRight = 0;
+    let charWhoStreak = 0;
+    let charWhoDone = false;
+    let charWhoOpts = [];
+
+    function switchCharsMode(mode) {
+      document.getElementById('chars-tab-sort').classList.toggle('active', mode === 'sort');
+      document.getElementById('chars-tab-who').classList.toggle('active', mode === 'who');
+      document.getElementById('chars-mode-sort').style.display = mode === 'sort' ? 'block' : 'none';
+      document.getElementById('chars-mode-who').style.display = mode === 'who' ? 'block' : 'none';
+    }
+
+    function initCharsSort() {
+      charSortQueue = shuffle(CHAR_BUCKETS);
+      charSortIdx = 0;
+      charSortErrors = 0;
+      document.getElementById('bucket-help').innerHTML = '';
+      document.getElementById('bucket-neutral').innerHTML = '';
+      document.getElementById('bucket-hinder').innerHTML = '';
+      document.getElementById('char-sort-feedback').className = 'feedback';
+      renderCharSortCard();
+    }
+
+    function renderCharSortCard() {
+      const card = document.getElementById('char-sort-card');
+      if (charSortIdx >= charSortQueue.length) {
+        document.getElementById('char-sort-progress').textContent = `Mind a ${charSortQueue.length} szereplő besorolva! ✅`;
+        card.innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>🎉 Ügyesen szétválogattad a szereplőket!</h3>
+            <p>Hibák száma: <strong>${charSortErrors}</strong>. Jöhet a „Ki vagyok én?” részfeladat!</p>
+            <div class="action-row">
+              <button class="btn btn-gold" onclick="switchCharsMode('who')">Tovább: Ki vagyok én? ➡️</button>
+              <button class="btn btn-secondary btn-sm" onclick="initCharsSort()">↻ Újra</button>
+            </div>
+          </div>`;
+        if (!charSortDone) {
+          charSortDone = true;
+          addXP(35);
+          checkCharsCompletion();
+        }
+        return;
+      }
+      const item = charSortQueue[charSortIdx];
+      document.getElementById('char-sort-progress').textContent = `Kártya: ${charSortIdx + 1} / ${charSortQueue.length}`;
+      card.innerHTML = `
+        <span class="badge blue" style="margin-bottom:6px;">Hová tartozik?</span>
+        <div class="prompt-title">${item.name}</div>
+        <div class="prompt-sub">${item.clue}</div>
+      `;
+    }
+
+    function answerCharBucket(choice) {
+      if (charSortIdx >= charSortQueue.length) return;
+      const item = charSortQueue[charSortIdx];
+      const fb = document.getElementById('char-sort-feedback');
+      const targetIds = { help: 'bucket-help', neutral: 'bucket-neutral', hinder: 'bucket-hinder' };
+      if (item.type === choice) {
+        playTone('ok');
+        const targetEl = document.getElementById(targetIds[choice]);
+        targetEl.innerHTML += `<span class="chip ok">✓ ${item.name}</span>`;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>Helyes!</strong> ${item.note}`;
+        charSortIdx++;
+        renderCharSortCard();
+      } else {
+        playTone('err');
+        charSortErrors++;
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Gondold át újra!</strong> Olvasd el figyelmesen ${item.name} viselkedését: vajon segíti, szándékosan gátolja Miklóst, vagy semleges szereplő?`;
+      }
+    }
+
+    function initCharsWho() {
+      charWhoQueue = shuffle(CHAR_WHO);
+      charWhoIdx = 0;
+      charWhoRight = 0;
+      charWhoStreak = 0;
+      renderCharWho();
+    }
+
+    function renderCharWho() {
+      document.getElementById('char-who-next-wrap').style.display = 'none';
+      const fb = document.getElementById('char-who-feedback');
+      fb.className = 'feedback';
+      if (charWhoIdx >= charWhoQueue.length) {
+        document.getElementById('char-who-progress').textContent = `Eredmény: ${charWhoRight} / ${charWhoQueue.length}`;
+        document.getElementById('char-who-card').innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>🛡️ Szereplőfelismerő teljesítve!</h3>
+            <p>Pontosságod: <strong>${charWhoRight} / ${charWhoQueue.length}</strong> helyes válasz.</p>
+            <div class="action-row">
+              <button class="btn btn-primary" onclick="switchView('places')">Tovább a 3. próbára (Helyszínek) ➡️</button>
+              <button class="btn btn-secondary btn-sm" onclick="initCharsWho()">↻ Újrajátszás</button>
+            </div>
+          </div>`;
+        document.getElementById('char-who-options').innerHTML = '';
+        if (!charWhoDone) {
+          charWhoDone = true;
+          addXP(charWhoRight * 8);
+        }
+        checkCharsCompletion();
+        return;
+      }
+      const q = charWhoQueue[charWhoIdx];
+      document.getElementById('char-who-progress').textContent = `Kérdés: ${charWhoIdx + 1} / ${charWhoQueue.length}`;
+      document.getElementById('char-who-streak').textContent = charWhoStreak >= 2 ? `🔥 ${charWhoStreak}-es sorozat!` : '';
+      document.getElementById('char-who-card').innerHTML = `
+        <span class="badge" style="margin-bottom:8px;">Ki vagyok én?</span>
+        <div class="prompt-title" style="font-weight:500;">${q.clue}</div>
+      `;
+      charWhoOpts = shuffle(q.options);
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('char-who-options').innerHTML = charWhoOpts.map((opt, i) => `
+        <button class="opt-btn" data-idx="${i}" onclick="selectCharWho(this, ${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCharWho(btn, optIdx) {
+      const q = charWhoQueue[charWhoIdx];
+      const chosen = charWhoOpts[optIdx];
+      const buttons = document.querySelectorAll('#char-who-options .opt-btn');
+      buttons.forEach(b => b.disabled = true);
+      const fb = document.getElementById('char-who-feedback');
+      if (chosen === q.answer) {
+        btn.classList.add('correct');
+        charWhoRight++;
+        charWhoStreak++;
+        playTone('ok');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Talált!</strong> ${q.explain}`;
+      } else {
+        btn.classList.add('wrong');
+        charWhoStreak = 0;
+        playTone('err');
+        buttons.forEach(b => { if (charWhoOpts[Number(b.dataset.idx)] === q.answer) b.classList.add('correct'); });
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Nem egészen!</strong> A helyes válasz: <strong>${q.answer}</strong>. ${q.explain}`;
+      }
+      document.getElementById('char-who-next-wrap').style.display = 'flex';
+    }
+
+    function nextCharWho() {
+      charWhoIdx++;
+      renderCharWho();
+    }
+
+    function checkCharsCompletion() {
+      const doneParts = (charSortDone ? 1 : 0) + (charWhoDone ? 1 : 0);
+      document.getElementById('chars-score-badge').textContent = `${doneParts} / 2 részfeladat kész`;
+      if (charSortDone && charWhoDone) {
+        const stars = (charWhoRight >= 5 && charSortErrors <= 1) ? 3 : (charWhoRight >= 4 ? 2 : 1);
+        setStationStars('chars', stars);
+        playTone('fanfare');
+        launchConfetti();
+      }
+    }
+
+    /* ============================================================
+       MODULE 3: HELYSZÍNEK (1–6. ÉNEK)
+    ============================================================ */
+    const LOCATIONS = [
+      { id: 'mezo',     emoji: '🌾', name: 'Kopár szík, mező és országút', sub: 'Nagyfalu határa (1. ének)' },
+      { id: 'konyha',   emoji: '🍲', name: 'Toldi-ház konyhája és háza',   sub: 'Nagyfalu (2. ének)' },
+      { id: 'udvar',    emoji: '🪨', name: 'Az udvar távolabbi zuga',      sub: 'Palánk mellett (3. ének)' },
+      { id: 'nadas',    emoji: '🌿', name: 'Kiszáradt nádas és rét',       sub: 'Nagyfalu környéke (4–5. ének)' },
+      { id: 'ejszaka',  emoji: '🌙', name: 'Gyümölcskert és a ház szobái', sub: 'Éjszakai visszatérés (6. ének)' }
+    ];
+
+    const PLACE_QUESTIONS = [
+      {
+        prompt: 'Ösztövér kútágas néz a kútba, a béresek boglyák hűvösében horkolnak, s itt vonul el Laczfi nádor büszke hada.',
+        answer: 'mezo',
+        explain: 'Az 1. ének helyszíne a nagyfalusi határ, a forró, kopár szík és a széles országút.'
+      },
+      {
+        prompt: '„Holmi kis vásárnál népesebb” a helyiség: sült malac, bárány, szalonnázott nyúl készül, mert hazatért György, majd itt csattan el a pofon.',
+        answer: 'konyha',
+        explain: 'A 2. énekben a Toldi-ház konyhájában folyik a lakomakészülődés, majd bent a házban robban ki a testvéri konfliktus.'
+      },
+      {
+        prompt: 'Itt ül Miklós „túzokként” a telek lábjában, itt döngetik dárdával a deszkabástyát, és innen repül el a halálos malomkő.',
+        answer: 'udvar',
+        explain: 'A 3. ének végzetes bonyodalma az udvar távolabbi zugában, a palánk mellett zajlik.'
+      },
+      {
+        prompt: '„Nádtors lőn az ágya, zsombok a párnája” – itt száll szemére az álom pillangóként, és itt talál rá Bence a 3. napon.',
+        answer: 'nadas',
+        explain: 'A 4. énekben Nagyfalu környékén, a kiszáradt nádasban bujdosik Miklós.'
+      },
+      {
+        prompt: 'A hold „mint egy arany tepsi” világít le a rét fenekére, ahol Miklós egy farkasfészekre lép és puszta kézzel győzi le a két vadállatot.',
+        answer: 'nadas',
+        explain: 'Az 5. ének farkaskalandja is a nagyfalusi környéki nádasban, a zsombékok között történik.'
+      },
+      {
+        prompt: 'Rozmarin bokor van a gyászos ablakban; Miklós lábujjhegyen oson, a két farkast György nyoszolyájára teszi, majd elbúcsúzik édesanyjától.',
+        answer: 'ejszaka',
+        explain: 'A 6. ének éjszakáján Miklós visszatér a Toldi-ház gyümölcskertjébe, majd György és édesanyja szobájába.'
+      },
+      {
+        prompt: 'Itt emeli fel Miklós fél kézzel a hatalmas petrencés rudat (nyomórudat), hogy megmutassa a budai utat.',
+        answer: 'mezo',
+        explain: 'Az 1. énekben, a nagyfalusi réten, az országút mellett történik a híres erőpróba.'
+      },
+      {
+        prompt: 'Miklós itt szegezi földhöz lándzsákkal az eresz alatt alvó őrálló legények ruháját, mielőtt bemegy a szobákba.',
+        answer: 'ejszaka',
+        explain: 'A 6. énekben a ház másik oldalán, az eresz alatt alvó őrállókat teszi így ártalmatlanná.'
+      }
+    ];
+
+    let placeQueue = [];
+    let placeIdx = 0;
+    let placeRight = 0;
+    let placeStreak = 0;
+
+    function initPlaces() {
+      placeQueue = shuffle(PLACE_QUESTIONS);
+      placeIdx = 0;
+      placeRight = 0;
+      placeStreak = 0;
+      renderPlaceQuestion();
+    }
+
+    function renderPlaceQuestion() {
+      document.getElementById('places-next-wrap').style.display = 'none';
+      const fb = document.getElementById('places-feedback');
+      fb.className = 'feedback';
+      document.getElementById('places-score-badge').textContent = `${placeRight} / ${placeQueue.length}`;
+
+      if (placeIdx >= placeQueue.length) {
+        const stars = placeRight >= 7 ? 3 : (placeRight >= 5 ? 2 : 1);
+        setStationStars('places', stars);
+        addXP(placeRight * 8);
+        playTone('fanfare');
+        launchConfetti();
+        document.getElementById('places-prompt').innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>🗺️ Helyszín-térkép teljesítve!</h3>
+            <p>Helyes válaszok: <strong>${placeRight} / ${placeQueue.length}</strong> (${stars} ★)</p>
+            <p style="font-size:0.86rem; color:var(--ink-muted); margin-top:4px;">Emlékezz: az 1–3. ének Nagyfaluban (Toldi-birtok), a 4–6. ének pedig Nagyfalu környékén, a nádasban és az éjszakai visszatéréskor játszódik!</p>
+            <div class="action-row">
+              <button class="btn btn-primary" onclick="switchView('concepts')">Tovább a 4. próbára (Fogalmak) ➡️</button>
+              <button class="btn btn-secondary btn-sm" onclick="initPlaces()">↻ Újrajátszás</button>
+            </div>
+          </div>`;
+        document.getElementById('places-grid').innerHTML = '';
+        return;
+      }
+
+      const q = placeQueue[placeIdx];
+      document.getElementById('places-progress').textContent = `Helyszín: ${placeIdx + 1} / ${placeQueue.length}`;
+      document.getElementById('places-streak').textContent = placeStreak >= 2 ? `🔥 ${placeStreak}-es sorozat!` : '';
+      document.getElementById('places-prompt').innerHTML = `
+        <span class="badge green" style="margin-bottom:8px;">Hol történik?</span>
+        <div class="prompt-title" style="font-weight:500;">${q.prompt}</div>
+      `;
+      document.getElementById('places-grid').innerHTML = LOCATIONS.map(loc => `
+        <button class="loc-card" data-id="${loc.id}" onclick="selectPlace(this, '${loc.id}')">
+          <span class="loc-emoji">${loc.emoji}</span>
+          <strong>${loc.name}</strong>
+          <span>${loc.sub}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectPlace(btn, locId) {
+      const q = placeQueue[placeIdx];
+      const cards = document.querySelectorAll('#places-grid .loc-card');
+      cards.forEach(c => c.disabled = true);
+      const fb = document.getElementById('places-feedback');
+      if (locId === q.answer) {
+        btn.classList.add('correct');
+        placeRight++;
+        placeStreak++;
+        playTone('ok');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Pontos találat!</strong> ${q.explain}`;
+      } else {
+        btn.classList.add('wrong');
+        placeStreak = 0;
+        playTone('err');
+        cards.forEach(c => { if (c.dataset.id === q.answer) c.classList.add('correct'); });
+        const rightLoc = LOCATIONS.find(l => l.id === q.answer);
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Majdnem!</strong> A helyes helyszín: <strong>${rightLoc.name}</strong>. ${q.explain}`;
+      }
+      document.getElementById('places-score-badge').textContent = `${placeRight} / ${placeQueue.length}`;
+      document.getElementById('places-next-wrap').style.display = 'flex';
+    }
+
+    function nextPlaceQuestion() {
+      placeIdx++;
+      renderPlaceQuestion();
+    }
+
+    /* ============================================================
+       MODULE 4: FOGALMAK ÉS SZÓKÉPEK (A: PÁROSÍTÓ + B: SZÓKÉP-VADÁSZ)
+    ============================================================ */
+    const CONCEPT_PAIRS = [
+      { id: 'c1', term: 'Elbeszélő költemény', def: 'Hosszabb terjedelmű, verses formájú epikus műfaj, amely történetet mond el, lírai elemekkel kiegészítve.' },
+      { id: 'c2', term: 'Mottó', def: 'Jelige, az énekek elején álló rövid idézet (Ilosvai Selymes Pétertől), amely utal a tartalomra.' },
+      { id: 'c3', term: 'Előhang', def: 'Rövid, lírai bevezetés a mű elején, amely megadja az alaphangulatot.' },
+      { id: 'c4', term: 'Ének', def: 'A nagyobb verses epikai művek fejezeteinek elnevezése, a régi történetmondókra utal.' },
+      { id: 'c5', term: 'Konfliktus', def: 'Ellentétes erők összecsapása (pl. Miklós és György vitája, a pofon a 2. énekben).' },
+      { id: 'c8', term: 'Fordulópont', def: 'A főhős életében bekövetkező nagy változás; olyan döntő esemény, amely új irányba tereli a cselekményt.' },
+      { id: 'c6', term: 'Epizód', def: 'Önmagában zárt, kerek melléktörténet, amely új tulajdonságokat mutat meg a főhősről (pl. farkaskaland – 5. ének).' },
+      { id: 'c7', term: 'Életkép', def: 'A mindennapi életből vett, hangulatos jelenet (pl. lakomakészülődés – 2. ének, Bencével eszegetés – 4. ének).' }
+    ];
+
+    const TROPE_QUESTIONS = [
+      {
+        quote: '„Mint a hímszarvas, kit vadász sérte nyillal, / Fut sötét erdőbe sajgó fájdalmival…” (4. ének)',
+        question: 'Melyik költői eszköz jelenik meg ebben a részletben?',
+        answer: 'Hasonlat',
+        options: ['Hasonlat', 'Metafora', 'Megszemélyesítés', 'Allegória'],
+        explain: 'A „Mint a hímszarvas…” kifejezés két dolgot hasonlít össze a „mint” kötőszóval – ez hasonlat.'
+      },
+      {
+        quote: '„Majd az édes álom pillangó képében / Elvetődött arra tarka köntösében, / De nem mert szemére szállni még sokáig…” (4. ének)',
+        question: 'Minek a híres példája az Álom hosszú, több versszakon át tartó ábrázolása?',
+        answer: 'Allegória',
+        options: ['Allegória', 'Epizód', 'Mottó', 'Páros rím'],
+        explain: 'Az allegória egy elvont fogalmat (itt az álmot) hosszabb gondolatsoron át, összetett költői képpel ábrázol.'
+      },
+      {
+        quote: '„Ösztövér kútágas, hórihorgas gémmel / Mélyen néz a kútba s benne vizet kémel…” (1. ének)',
+        question: 'Milyen szókép az, amikor a kútágas „néz” és „vizet kémel”?',
+        answer: 'Megszemélyesítés',
+        options: ['Megszemélyesítés', 'Hasonlat', 'Allegória', 'Életkép'],
+        explain: 'Élettelen tárgy (a kútágas) kap emberi cselekvést, tulajdonságot – ez megszemélyesítés.'
+      },
+      {
+        quote: '„…szive égő katlan” / „Ütni készül ökle csontos buzogánya” (2. ének)',
+        question: 'Milyen szókép azonosítja közvetlenül (kötőszó nélkül) Miklós szívét az égő katlannal és öklét a buzogánnyal?',
+        answer: 'Metafora',
+        options: ['Metafora', 'Hasonlat', 'Megszemélyesítés', 'Mottó'],
+        explain: 'A metafora két fogalom közvetlen, szoros azonosítása („mint” szó nélkül).'
+      },
+      {
+        quote: '„A kulacs sikoltott és kibuggyant vére / Az öreg szolgának a keze fejére.” (4. ének)',
+        question: 'Melyik költői eszköz élénkíti Bence és Miklós lakmározását?',
+        answer: 'Megszemélyesítés',
+        options: ['Megszemélyesítés', 'Hasonlat', 'Mottó', 'Konfliktus'],
+        explain: 'A kulacs úgy „sikolt”, mint egy élőlény, a vörösbor pedig a „vére” – ez megszemélyesítés (és metafora).'
+      },
+      {
+        quote: '„Ég a napmelegtől // a kopár szík sarja, / Tikkadt szöcskenyájak // legelésznek rajta…” (1. ének)',
+        question: 'Milyen verselése és rímképlete van a Toldinak?',
+        answer: 'Négyütemű felező tizenkettes (6//6), páros rím (aabb)',
+        options: [
+          'Négyütemű felező tizenkettes (6//6), páros rím (aabb)',
+          'Keresztrímes (abab) tízszótagos sorok',
+          'Ölelkező rímes (abba) szabadvers',
+          'Időmértékes hexameter, rímek nélkül'
+        ],
+        explain: 'A Toldi ütemhangsúlyos, négyütemű felező tizenkettes (6 // 6 szótag), páros rímmel (aabb).'
+      },
+      {
+        quote: '„Mint komor bikáé, olyan a járása, / Mint a barna éjfél, szeme pillantása…” (1. ének)',
+        question: 'Melyik költői eszköz halmozódik ebben a két sorban?',
+        answer: 'Hasonlat',
+        options: ['Hasonlat', 'Allegória', 'Megszemélyesítés', 'Életkép'],
+        explain: 'A „Mint komor bikáé…”, „Mint a barna éjfél…” egyértelműen hasonlatok.'
+      },
+      {
+        quote: 'Melyik évben és milyen alkalomra írta Arany János a Toldit, és ki volt a legfőbb 16. századi forrása?',
+        question: 'Válaszd ki a pontos irodalomtörténeti adatot!',
+        answer: '1846-ban a Kisfaludy Társaság pályázatára; forrása Ilosvai Selymes Péter históriás éneke',
+        options: [
+          '1846-ban a Kisfaludy Társaság pályázatára; forrása Ilosvai Selymes Péter históriás éneke',
+          '1848-ban a szabadságharc alatt; forrása Petőfi Sándor verse',
+          '1825-ben egy regénypályázatra; forrása a budai krónika',
+          '1867-ben a kiegyezéskor; forrása Tinódi Lantos Sebestyén éneke'
+        ],
+        explain: 'Arany János 1846-ban írta meg a Toldit a Kisfaludy Társaság pályázatára (1847-ben jelent meg), Ilosvai Selymes Péter 16. századi históriás éneke alapján.'
+      }
+    ];
+
+    let selectedTermId = null;
+    let matchedCount = 0;
+    let matchErrors = 0;
+    let conceptsMatchDone = false;
+
+    let tropeQueue = [];
+    let tropeIdx = 0;
+    let tropeRight = 0;
+    let tropeStreak = 0;
+    let conceptsTropesDone = false;
+    let tropeOpts = [];
+
+    function switchConceptsMode(mode) {
+      document.getElementById('concepts-tab-match').classList.toggle('active', mode === 'match');
+      document.getElementById('concepts-tab-tropes').classList.toggle('active', mode === 'tropes');
+      document.getElementById('concepts-mode-match').style.display = mode === 'match' ? 'block' : 'none';
+      document.getElementById('concepts-mode-tropes').style.display = mode === 'tropes' ? 'block' : 'none';
+    }
+
+    function initConceptsMatch() {
+      selectedTermId = null;
+      matchedCount = 0;
+      matchErrors = 0;
+      document.getElementById('match-done-wrap').style.display = 'none';
+      document.getElementById('match-feedback').className = 'feedback';
+
+      const terms = shuffle(CONCEPT_PAIRS);
+      const defs = shuffle(CONCEPT_PAIRS);
+
+      document.getElementById('match-terms').innerHTML = terms.map(p => `
+        <button class="match-card" id="term-${p.id}" data-id="${p.id}" onclick="selectTerm('${p.id}')">
+          <strong>📘 ${p.term}</strong>
+        </button>
+      `).join('');
+
+      document.getElementById('match-defs').innerHTML = defs.map(p => `
+        <button class="match-card" id="def-${p.id}" data-id="${p.id}" onclick="selectDef('${p.id}')">
+          ${p.def}
+        </button>
+      `).join('');
+    }
+
+    function selectTerm(id) {
+      const btn = document.getElementById('term-' + id);
+      if (btn.classList.contains('matched')) return;
+      document.querySelectorAll('#match-terms .match-card').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedTermId = id;
+    }
+
+    function selectDef(defId) {
+      const defBtn = document.getElementById('def-' + defId);
+      if (defBtn.classList.contains('matched')) return;
+      const fb = document.getElementById('match-feedback');
+      if (!selectedTermId) {
+        fb.className = 'feedback show info';
+        fb.textContent = 'Először válassz ki egy fogalmat a bal oldali oszlopból!';
+        return;
+      }
+      const termBtn = document.getElementById('term-' + selectedTermId);
+      if (selectedTermId === defId) {
+        playTone('ok');
+        termBtn.classList.remove('selected');
+        termBtn.classList.add('matched');
+        defBtn.classList.add('matched');
+        selectedTermId = null;
+        matchedCount++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Szuper pár!</strong> (${matchedCount} / ${CONCEPT_PAIRS.length} kész)`;
+        if (matchedCount === CONCEPT_PAIRS.length) {
+          document.getElementById('match-done-wrap').style.display = 'flex';
+          fb.innerHTML = `<strong>🎉 Minden fogalmat hibátlanul összepárosítottál!</strong> (Hibák: ${matchErrors})`;
+          if (!conceptsMatchDone) {
+            conceptsMatchDone = true;
+            addXP(45);
+            checkConceptsCompletion();
+          }
+        }
+      } else {
+        playTone('err');
+        matchErrors++;
+        defBtn.classList.add('shake');
+        setTimeout(() => defBtn.classList.remove('shake'), 400);
+        fb.className = 'feedback show err';
+        fb.textContent = 'Ez a meghatározás egy másik fogalomhoz tartozik. Próbáld újra!';
+      }
+    }
+
+    function initTropes() {
+      tropeQueue = shuffle(TROPE_QUESTIONS);
+      tropeIdx = 0;
+      tropeRight = 0;
+      tropeStreak = 0;
+      renderTropeQuestion();
+    }
+
+    function renderTropeQuestion() {
+      document.getElementById('trope-next-wrap').style.display = 'none';
+      const fb = document.getElementById('trope-feedback');
+      fb.className = 'feedback';
+
+      if (tropeIdx >= tropeQueue.length) {
+        document.getElementById('trope-progress').textContent = `Eredmény: ${tropeRight} / ${tropeQueue.length}`;
+        document.getElementById('trope-card').innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>✒️ Szókép- és verselés-vadászat kész!</h3>
+            <p>Helyes válaszok: <strong>${tropeRight} / ${tropeQueue.length}</strong>.</p>
+            <div class="action-row">
+              <button class="btn btn-primary" onclick="switchView('structure')">Tovább az 5. próbára (Szerkezet) ➡️</button>
+              <button class="btn btn-secondary btn-sm" onclick="initTropes()">↻ Újrajátszás</button>
+            </div>
+          </div>`;
+        document.getElementById('trope-options').innerHTML = '';
+        if (!conceptsTropesDone) {
+          conceptsTropesDone = true;
+          addXP(tropeRight * 8);
+        }
+        checkConceptsCompletion();
+        return;
+      }
+
+      const q = tropeQueue[tropeIdx];
+      document.getElementById('trope-progress').textContent = `Kérdés: ${tropeIdx + 1} / ${tropeQueue.length}`;
+      document.getElementById('trope-streak').textContent = tropeStreak >= 2 ? `🔥 ${tropeStreak}-es sorozat!` : '';
+      document.getElementById('trope-card').innerHTML = `
+        <div class="prompt-quote">${q.quote}</div>
+        <div class="prompt-sub" style="font-weight:700; color:var(--ink); margin-top:10px;">${q.question}</div>
+      `;
+      tropeOpts = shuffle(q.options);
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('trope-options').innerHTML = tropeOpts.map((opt, i) => `
+        <button class="opt-btn" data-idx="${i}" onclick="selectTrope(this, ${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectTrope(btn, optIdx) {
+      const q = tropeQueue[tropeIdx];
+      const chosen = tropeOpts[optIdx];
+      const buttons = document.querySelectorAll('#trope-options .opt-btn');
+      buttons.forEach(b => b.disabled = true);
+      const fb = document.getElementById('trope-feedback');
+      if (chosen === q.answer) {
+        btn.classList.add('correct');
+        tropeRight++;
+        tropeStreak++;
+        playTone('ok');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Remek!</strong> ${q.explain}`;
+      } else {
+        btn.classList.add('wrong');
+        tropeStreak = 0;
+        playTone('err');
+        buttons.forEach(b => { if (tropeOpts[Number(b.dataset.idx)] === q.answer) b.classList.add('correct'); });
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Nem egészen!</strong> A helyes válasz: <strong>${q.answer}</strong>. ${q.explain}`;
+      }
+      document.getElementById('trope-next-wrap').style.display = 'flex';
+    }
+
+    function nextTropeQuestion() {
+      tropeIdx++;
+      renderTropeQuestion();
+    }
+
+    function checkConceptsCompletion() {
+      const doneParts = (conceptsMatchDone ? 1 : 0) + (conceptsTropesDone ? 1 : 0);
+      document.getElementById('concepts-score-badge').textContent = `${doneParts} / 2 részfeladat kész`;
+      if (conceptsMatchDone && conceptsTropesDone) {
+        const stars = (tropeRight >= 7 && matchErrors <= 2) ? 3 : (tropeRight >= 5 ? 2 : 1);
+        setStationStars('concepts', stars);
+        playTone('fanfare');
+        launchConfetti();
+      }
+    }
+
+    /* ============================================================
+       MODULE 5: SZERKEZETI ELEMEK & PRÓBATÉTELEK (1–6. ÉNEK)
+    ============================================================ */
+    const STRUCT_QUESTIONS = [
+      {
+        q: 'Melyik szerkezeti egység az 1. ének, ahol megismerjük a főszereplőt, a helyszínt és Miklós vágyakozását a vitézi élet után?',
+        answer: 'Előkészítés (expozíció)',
+        options: ['Előkészítés (expozíció)', 'Bonyodalom', 'Kibontakozás', 'Előhang'],
+        explain: 'Az 1. ének a mű előkészítése (expozíciója), amely bemutatja Toldi Miklóst és a nagyfalusi környezetet.'
+      },
+      {
+        q: 'Melyik énekben történik a mű BONYODALMA („Repül a nehéz kő…”, a vitéz halála és a menekülés kezdete)?',
+        answer: '3. ének',
+        options: ['1. ének', '2. ének', '3. ének', '5. ének'],
+        explain: 'A 3. énekben hajítja el Miklós a malomkövet, ami elindítja a bujdosást – ez a mű bonyodalma.'
+      },
+      {
+        q: 'Melyik szerkezeti rész kezdődik el a 4. énekkel (bujdosás a nádasban, Bence látogatása, farkaskaland, búcsú)?',
+        answer: 'Kibontakozás',
+        options: ['Előkészítés (expozíció)', 'Bonyodalom', 'Kibontakozás', 'Előhang'],
+        explain: 'A 4. énektől indul a kibontakozás, amelyben Miklós próbákon megy keresztül.'
+      },
+      {
+        q: 'Mennyi időt ölel fel az 1–3. ének cselekménye?',
+        answer: 'Az első fél napot (délidőtől estig)',
+        options: ['Az első fél napot (délidőtől estig)', 'Három egész napot', 'Egy teljes hetet', 'Egy egész hónapot'],
+        explain: 'Az 1–3. ének eseményei mind egyetlen fél nap alatt történnek meg Nagyfaluban!'
+      },
+      {
+        q: 'Mi a szerepe az 5. énekben található farkaskalandnak a mű szerkezetében?',
+        answer: 'Epizód – késlelteti a főcselekményt, de új tulajdonságokat mutat meg Miklósról',
+        options: [
+          'Epizód – késlelteti a főcselekményt, de új tulajdonságokat mutat meg Miklósról',
+          'Expozíció – itt ismerjük meg először Miklóst',
+          'Bonyodalom – emiatt kell elmenekülnie Nagyfaluból',
+          'Életkép – egy békés mindennapi jelenet'
+        ],
+        explain: 'A farkaskaland önmagában is kerek epizód, amely megmutatja Miklós bátorságát, erejét és önuralmát.'
+      },
+      {
+        q: 'Melyik énekben bontakozik ki a két testvér közötti családi KONFLIKTUS (a pofon)?',
+        answer: '2. ének',
+        options: ['1. ének', '2. ének', '4. ének', '6. ének'],
+        explain: 'A 2. énekben György gúnyolja, majd arcul csapja a jussát követelő Miklóst – ez a családi konfliktus.'
+      },
+      {
+        q: 'Mi az Előhang szerepe a Toldi elején?',
+        answer: 'Lírai bevezetés, amely megadja az alaphangulatot és felidézi Toldi alakját a múltból',
+        options: [
+          'Lírai bevezetés, amely megadja az alaphangulatot és felidézi Toldi alakját a múltból',
+          'Elmeséli a malomkő elhajításának történetét',
+          'Bemutatja Toldi György lakomáját',
+          'Ismerteti a farkasokkal vívott harcot'
+        ],
+        explain: 'Az Előhang a pásztortűz-hasonlattal megidézi Toldi Miklós alakját és megteremti a mű hangulatát.'
+      }
+    ];
+
+    const TRIAL_ITEMS = [
+      { text: 'A mezőn dolgozni a tűző forróságban (1. ének)', type: 'phys' },
+      { text: 'A nehéz petrencés rúd megtartása fél kézzel (1. ének)', type: 'phys' },
+      { text: 'Laczfi nádor „Hé, paraszt!” megszólítása miatti bántódás (1. ének)', type: 'soul' },
+      { text: 'György pofonja és igazságtalansága (2. ének)', type: 'soul' },
+      { text: 'A dárda okozta seb elviselése (3. ének)', type: 'phys' },
+      { text: 'A nehéz malomkő eldobása (3. ének)', type: 'phys' },
+      { text: 'Gyilkossá válás és bűntudat a malomkő miatt (3–4. ének)', type: 'soul' },
+      { text: 'Éhség és éjszakai bujdosás elviselése a nádasban (4. ének)', type: 'phys' },
+      { text: 'Küzdelem puszta kézzel a két réti farkassal (5. ének)', type: 'phys' },
+      { text: 'A bosszúvágy legyőzése és a fájdalmas búcsú az édesanyától (5–6. ének)', type: 'soul' }
+    ];
+
+    let structQueue = [];
+    let structIdx = 0;
+    let structRight = 0;
+    let structStreak = 0;
+    let structQuizDone = false;
+    let structOpts = [];
+
+    let trialQueue = [];
+    let trialIdx = 0;
+    let trialErrors = 0;
+    let structTrialsDone = false;
+
+    function switchStructMode(mode) {
+      document.getElementById('struct-tab-quiz').classList.toggle('active', mode === 'quiz');
+      document.getElementById('struct-tab-trials').classList.toggle('active', mode === 'trials');
+      document.getElementById('struct-mode-quiz').style.display = mode === 'quiz' ? 'block' : 'none';
+      document.getElementById('struct-mode-trials').style.display = mode === 'trials' ? 'block' : 'none';
+    }
+
+    function initStructQuiz() {
+      structQueue = shuffle(STRUCT_QUESTIONS);
+      structIdx = 0;
+      structRight = 0;
+      structStreak = 0;
+      renderStructQuestion();
+    }
+
+    function renderStructQuestion() {
+      document.getElementById('struct-next-wrap').style.display = 'none';
+      document.getElementById('struct-feedback').className = 'feedback';
+
+      if (structIdx >= structQueue.length) {
+        document.getElementById('struct-progress').textContent = `Eredmény: ${structRight} / ${structQueue.length}`;
+        document.getElementById('struct-card').innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>🏛️ Szerkezeti építő teljesítve!</h3>
+            <p>Helyes válaszok: <strong>${structRight} / ${structQueue.length}</strong>.</p>
+            <div class="action-row">
+              <button class="btn btn-gold" onclick="switchStructMode('trials')">Tovább: Fizikai vagy Lelki próba? ➡️</button>
+              <button class="btn btn-secondary btn-sm" onclick="initStructQuiz()">↻ Újra</button>
+            </div>
+          </div>`;
+        document.getElementById('struct-options').innerHTML = '';
+        if (!structQuizDone) {
+          structQuizDone = true;
+          addXP(structRight * 8);
+        }
+        checkStructCompletion();
+        return;
+      }
+
+      const item = structQueue[structIdx];
+      document.getElementById('struct-progress').textContent = `Kérdés: ${structIdx + 1} / ${structQueue.length}`;
+      document.getElementById('struct-streak').textContent = structStreak >= 2 ? `🔥 ${structStreak}-es sorozat!` : '';
+      document.getElementById('struct-card').innerHTML = `
+        <span class="badge blue" style="margin-bottom:8px;">Szerkezeti elemek (1–6. ének)</span>
+        <div class="prompt-title">${item.q}</div>
+      `;
+      structOpts = shuffle(item.options);
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('struct-options').innerHTML = structOpts.map((opt, i) => `
+        <button class="opt-btn" data-idx="${i}" onclick="selectStruct(this, ${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectStruct(btn, optIdx) {
+      const item = structQueue[structIdx];
+      const chosen = structOpts[optIdx];
+      const buttons = document.querySelectorAll('#struct-options .opt-btn');
+      buttons.forEach(b => b.disabled = true);
+      const fb = document.getElementById('struct-feedback');
+      if (chosen === item.answer) {
+        btn.classList.add('correct');
+        structRight++;
+        structStreak++;
+        playTone('ok');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Kiváló!</strong> ${item.explain}`;
+      } else {
+        btn.classList.add('wrong');
+        structStreak = 0;
+        playTone('err');
+        buttons.forEach(b => { if (structOpts[Number(b.dataset.idx)] === item.answer) b.classList.add('correct'); });
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Nem pontosan!</strong> A helyes válasz: <strong>${item.answer}</strong>. ${item.explain}`;
+      }
+      document.getElementById('struct-next-wrap').style.display = 'flex';
+    }
+
+    function nextStructQuestion() {
+      structIdx++;
+      renderStructQuestion();
+    }
+
+    function initTrials() {
+      trialQueue = shuffle(TRIAL_ITEMS);
+      trialIdx = 0;
+      trialErrors = 0;
+      document.getElementById('bucket-phys').innerHTML = '';
+      document.getElementById('bucket-soul').innerHTML = '';
+      document.getElementById('trial-feedback').className = 'feedback';
+      renderTrialCard();
+    }
+
+    function renderTrialCard() {
+      const card = document.getElementById('trial-card');
+      if (trialIdx >= trialQueue.length) {
+        document.getElementById('trial-progress').textContent = `Mind a ${trialQueue.length} próbatétel besorolva! ✅`;
+        card.innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>💪 Szépen rendszerezted Miklós próbáit!</h3>
+            <p>Hibák száma: <strong>${trialErrors}</strong>.</p>
+            <div class="action-row">
+              <button class="btn btn-primary" onclick="switchView('odd')">Tovább a 6. próbára (Kakukktojás) ➡️</button>
+              <button class="btn btn-secondary btn-sm" onclick="initTrials()">↻ Újra</button>
+            </div>
+          </div>`;
+        if (!structTrialsDone) {
+          structTrialsDone = true;
+          addXP(40);
+        }
+        checkStructCompletion();
+        return;
+      }
+      const item = trialQueue[trialIdx];
+      document.getElementById('trial-progress').textContent = `Próbatétel: ${trialIdx + 1} / ${trialQueue.length}`;
+      card.innerHTML = `
+        <span class="badge" style="margin-bottom:6px;">Fizikai vagy Lelki próba?</span>
+        <div class="prompt-title">${item.text}</div>
+      `;
+    }
+
+    function answerTrial(choice) {
+      if (trialIdx >= trialQueue.length) return;
+      const item = trialQueue[trialIdx];
+      const fb = document.getElementById('trial-feedback');
+      if (item.type === choice) {
+        playTone('ok');
+        const target = document.getElementById(choice === 'phys' ? 'bucket-phys' : 'bucket-soul');
+        target.innerHTML += `<span class="chip ok">✓ ${item.text}</span>`;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Helyes!</strong> Ez valóban ${choice === 'phys' ? 'fizikai' : 'lelki'} próbatétel.`;
+        trialIdx++;
+        renderTrialCard();
+      } else {
+        playTone('err');
+        trialErrors++;
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Próbáld újra!</strong> Gondold meg: ez a testi erejét/tűrőképességét, vagy inkább a lelkét/érzelmeit teszi próbára?`;
+      }
+    }
+
+    function checkStructCompletion() {
+      const doneParts = (structQuizDone ? 1 : 0) + (structTrialsDone ? 1 : 0);
+      document.getElementById('structure-score-badge').textContent = `${doneParts} / 2 részfeladat kész`;
+      if (structQuizDone && structTrialsDone) {
+        const stars = (structRight >= 6 && trialErrors <= 1) ? 3 : (structRight >= 4 ? 2 : 1);
+        setStationStars('structure', stars);
+        playTone('fanfare');
+        launchConfetti();
+      }
+    }
+
+    /* ============================================================
+       MODULE 6: KAKUKKTOJÁS (CSAK 1–6. ÉNEK!)
+    ============================================================ */
+    const ODD_QUESTIONS = [
+      {
+        topic: 'Szereplők viszonya Miklóshoz',
+        options: ['Toldi Lőrincné (édesanya)', 'Bence, az öreg szolga', 'Toldi Lőrinc (vitéz édesapa) emléke', 'Toldi György'],
+        odd: 'Toldi György',
+        explain: 'Toldi György szándékosan gátolja és kisemmizi öccsét, míg a másik három szereplő segíti vagy példát ad Miklósnak.'
+      },
+      {
+        topic: 'Mi volt Bence tarsolyában a 4. énekben?',
+        options: ['Sült hús', 'Fehér cipó', 'Két alma és kulacs vörösbor', 'Zacskó aranypénz'],
+        odd: 'Zacskó aranypénz',
+        explain: 'A 4. énekben Bence sült húst, fehér cipót, kulacs vörösbort és két almát hozott a nádasba – aranypénzt nem!'
+      },
+      {
+        topic: 'Helyszínek az 1–6. énekben',
+        options: ['Kopár nagyfalusi mező (1. ének)', 'A Toldi-ház konyhája és udvara (2–3. ének)', 'Kiszáradt nádas (4–5. ének)', 'A budai királyi palota trónterme'],
+        odd: 'A budai királyi palota trónterme',
+        explain: 'Az 1–6. énekben Miklós még nem jut el a budai palotába – a 6. ének végén még csak elindul Budára!'
+      },
+      {
+        topic: 'Az 1–3. ének (az első fél nap) eseményei',
+        options: ['A petrencés rúd felemelése', 'György pofonja', 'A malomkő elhajítása', 'Bence látogatása a nádasban'],
+        odd: 'Bence látogatása a nádasban',
+        explain: 'Bence látogatása már a 4. énekben, a bujdosás harmadik napján történik, nem az első fél napon!'
+      },
+      {
+        topic: 'Életképek az 1–6. énekben',
+        options: ['Lakomára való készülődés a konyhában (2. ének)', 'Bencével való eszegetés a nádasban (4. ének)', 'Búcsú az édesanyától (6. ének)', 'Küzdelem a két réti farkassal (5. ének)'],
+        odd: 'Küzdelem a két réti farkassal (5. ének)',
+        explain: 'A farkaskaland nem mindennapi életkép, hanem hősi epizód és fizikai próbatétel!'
+      },
+      {
+        topic: 'Miklós lelki próbái az 1–6. énekben',
+        options: ['Laczfi nádor „Hé, paraszt!” szavai miatti szégyenérzet', 'György igazságtalansága és pofonja', 'A fájdalmas búcsú édesanyjától', 'A farkasok legyőzése puszta kézzel'],
+        odd: 'A farkasok legyőzése puszta kézzel',
+        explain: 'A farkasokkal vívott küzdelem fizikai próbatétel, míg a másik három lelki próba!'
+      },
+      {
+        topic: 'Mi történik a 6. ének éjszakáján?',
+        options: ['Miklós a két farkast György ágyára teszi', 'Lándzsákkal a földhöz szegezi az őrállók ruháját', 'Elbúcsúzik síró édesanyjától', 'Miklós bosszúból megöli alvó bátyját'],
+        odd: 'Miklós bosszúból megöli alvó bátyját',
+        explain: 'Miklós legyőzi a haragját és nem öli meg Györgyöt, csak a két farkassal üzen neki, hogy ott járt!'
+      },
+      {
+        topic: 'Hasonlatok az 1–6. énekből',
+        options: ['„Mint a hímszarvas, kit vadász sérte nyillal”', '„Mint komor bikáé, olyan a járása”', '„Mint egy arany tepsi, szétmeredt a képe”', '„A kulacs sikoltott és kibuggyant vére”'],
+        odd: '„A kulacs sikoltott és kibuggyant vére”',
+        explain: 'Az első három idézet hasonlat („mint” kötőszóval), míg a kulacs sikoltása megszemélyesítés!'
+      },
+      {
+        topic: 'A Toldi formája és verselése',
+        options: ['Négyütemű felező tizenkettes (6//6)', 'Páros rím (aabb)', 'Ilosvai-mottók az énekek elején', 'Rímtelen szabadvers'],
+        odd: 'Rímtelen szabadvers',
+        explain: 'A Toldi szabályos, ütemhangsúlyos, páros rímű elbeszélő költemény, nem szabadvers!'
+      },
+      {
+        topic: 'Mit eszik Miklós a nádasban a 4. énekben?',
+        options: ['Szárcsa és vadruca tojása', 'Bíbic és sirály tojása', 'Bence tarsolyából sült hús, cipó, alma', 'György lakomájáról maradék malacsült'],
+        odd: 'György lakomájáról maradék malacsült',
+        explain: 'György lakomájából Miklós nem kapott – először vadmadarak tojását ette, majd Bence vitt neki cipót, sült húst, bort és két almát.'
+      }
+    ];
+
+    let oddQueue = [];
+    let oddIdx = 0;
+    let oddRight = 0;
+    let oddStreak = 0;
+    let oddOpts = [];
+
+    function initOdd() {
+      oddQueue = shuffle(ODD_QUESTIONS);
+      oddIdx = 0;
+      oddRight = 0;
+      oddStreak = 0;
+      renderOddQuestion();
+    }
+
+    function renderOddQuestion() {
+      document.getElementById('odd-next-wrap').style.display = 'none';
+      document.getElementById('odd-feedback').className = 'feedback';
+      document.getElementById('odd-score-badge').textContent = `${oddRight} / ${oddQueue.length}`;
+
+      if (oddIdx >= oddQueue.length) {
+        const stars = oddRight >= 9 ? 3 : (oddRight >= 6 ? 2 : 1);
+        setStationStars('odd', stars);
+        addXP(oddRight * 8);
+        playTone('fanfare');
+        launchConfetti();
+        document.getElementById('odd-prompt').innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>🥚 Kakukktojás-vadászat teljesítve!</h3>
+            <p>Megtaláltad <strong>${oddRight} / ${oddQueue.length}</strong> kakukktojást! (${stars} ★)</p>
+            <div class="action-row">
+              <button class="btn btn-primary" onclick="switchView('quotes')">Tovább az utolsó, 7. próbára (Idézetek) ➡️</button>
+              <button class="btn btn-secondary btn-sm" onclick="initOdd()">↻ Újrajátszás</button>
+            </div>
+          </div>`;
+        document.getElementById('odd-options').innerHTML = '';
+        return;
+      }
+
+      const item = oddQueue[oddIdx];
+      document.getElementById('odd-progress').textContent = `Feladvány: ${oddIdx + 1} / ${oddQueue.length}`;
+      document.getElementById('odd-streak').textContent = oddStreak >= 2 ? `🔥 ${oddStreak}-es sorozat!` : '';
+      document.getElementById('odd-prompt').innerHTML = `
+        <span class="badge crimson" style="margin-bottom:8px;">Melyik a kakukktojás?</span>
+        <div class="prompt-title">Téma: ${item.topic}</div>
+        <div class="prompt-sub">Három dolog összetartozik, egy kilóg a sorból!</div>
+      `;
+      oddOpts = shuffle(item.options);
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('odd-options').innerHTML = oddOpts.map((opt, i) => `
+        <button class="opt-btn" data-idx="${i}" onclick="selectOdd(this, ${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectOdd(btn, optIdx) {
+      const item = oddQueue[oddIdx];
+      const chosen = oddOpts[optIdx];
+      const buttons = document.querySelectorAll('#odd-options .opt-btn');
+      buttons.forEach(b => b.disabled = true);
+      const fb = document.getElementById('odd-feedback');
+      if (chosen === item.odd) {
+        btn.classList.add('correct');
+        oddRight++;
+        oddStreak++;
+        playTone('ok');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>🥚 Megvan a kakukktojás!</strong> ${item.explain}`;
+      } else {
+        btn.classList.add('wrong');
+        oddStreak = 0;
+        playTone('err');
+        buttons.forEach(b => { if (oddOpts[Number(b.dataset.idx)] === item.odd) b.classList.add('correct'); });
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Ez illett a sorba!</strong> A kakukktojás: <strong>${item.odd}</strong>. ${item.explain}`;
+      }
+      document.getElementById('odd-score-badge').textContent = `${oddRight} / ${oddQueue.length}`;
+      document.getElementById('odd-next-wrap').style.display = 'flex';
+    }
+
+    function nextOddQuestion() {
+      oddIdx++;
+      renderOddQuestion();
+    }
+
+    /* ============================================================
+       MODULE 7: IDÉZETEK VÁLOGATÁSA ÉNEKEK SZERINT (ELŐHANG + 1–6.)
+    ============================================================ */
+    const CANTOS = [
+      { id: 'elohang', label: 'Előhang', sub: 'Lírai bevezetés' },
+      { id: '1',       label: '1. ének', sub: 'Mező, Laczfi' },
+      { id: '2',       label: '2. ének', sub: 'Lakoma, pofon' },
+      { id: '3',       label: '3. ének', sub: 'Malomkő' },
+      { id: '4',       label: '4. ének', sub: 'Nádas, Bence' },
+      { id: '5',       label: '5. ének', sub: 'Farkaskaland' },
+      { id: '6',       label: '6. ének', sub: 'Éjjeli búcsú' }
+    ];
+
+    const QUOTE_ITEMS = [
+      {
+        quote: '„Mint ha pásztortűz ég őszi éjszakákon,<br>Messziről lobogva tenger pusztaságon:<br>Toldi Miklós képe úgy lobog fel nékem…”',
+        canto: 'elohang',
+        explain: 'Ez az Előhang híres nyitó hasonlata, amely megidézi Toldi Miklós alakját.'
+      },
+      {
+        quote: '„Ég a napmelegtől a kopár szík sarja,<br>Tikkadt szöcskenyájak legelésznek rajta…”',
+        canto: '1',
+        explain: 'Az 1. ének nyitó sorai, amelyek a forró nyári nagyfalusi tájat festik le.'
+      },
+      {
+        quote: '„Hé, paraszt! melyik út megyen itt Budára?”',
+        canto: '1',
+        explain: 'Laczfi Endre nádor sértő kérdése az 1. énekben, amelyre Miklós a petrencés rúddal válaszol.'
+      },
+      {
+        quote: '„Forr epéd, hogy más is márt veled egy tálba,<br>Vesztenél, ha tudnál, egy vizes kanálba.”',
+        canto: '2',
+        explain: 'Miklós vágja ezt kapzsi bátyja, György szemébe a 2. ének vitájában.'
+      },
+      {
+        quote: '„Itt a juss, kölök; ne mondd, hogy ki nem adtam!”',
+        canto: '2',
+        explain: 'E szavakkal csapja arcul Toldi György öccsét a 2. énekben.'
+      },
+      {
+        quote: '„Repül a nehéz kő: ki tudja, hol áll meg?<br>Ki tudja, hol áll meg s kit hogyan talál meg?”',
+        canto: '3',
+        explain: 'A 3. ének drámai bonyodalma, amikor Miklós elhajítja a malomkövet.'
+      },
+      {
+        quote: '„Hé fiúk! amott ül egy túzok magában,<br>Orrát szárnya alá dugta nagy buvában…”',
+        canto: '3',
+        explain: 'Így hecceli György a vitézeit az udvar végében búsuló Miklós ellen a 3. énekben.'
+      },
+      {
+        quote: '„Majd az édes álom pillangó képében<br>Elvetődött arra tarka köntösében…”',
+        canto: '4',
+        explain: 'A 4. ének híres Álom-allegóriája, amikor Miklós a nádasban bujdosik.'
+      },
+      {
+        quote: '„Itt a tarsolyom, fogd, és egyél szépen; ne!<br>Sült hús, fehér cipó, kulacs bor van benne.”',
+        canto: '4',
+        explain: 'A hűséges Bence kínálja így kis gazdáját a nádasban a 4. énekben.'
+      },
+      {
+        quote: '„…Állj meg, állj meg, Toldi! gyilkos a szándékod,<br>Jaj ne vess bosszúdnak véres martalékot.”',
+        canto: '5',
+        explain: 'Az 5. ének végén a farkaskaland után a költő / lelkiismeret tartóztatja vissza Miklóst a testvérgyilkosságtól.'
+      },
+      {
+        quote: '„Semmi baj! az néki a tulajdonsága,<br>Hogy, ha nő veszélye, nő a bátorsága…”',
+        canto: '5',
+        explain: 'Az 5. énekben hangzik el, amikor már a hímfarkas is rátámad Miklósra.'
+      },
+      {
+        quote: '„Felmegyek Budára bajnok katonának,<br>Mutatok valamit ottan a királynak…”',
+        canto: '6',
+        explain: 'A 6. énekben így búcsúzik és tesz ígéretet Miklós az édesanyjának.'
+      },
+      {
+        quote: '„tente, tente szépen:<br>A testvérbátyátok fekszik itten épen.”',
+        canto: '6',
+        explain: 'A 6. ének éjszakáján Miklós e szavakkal fekteti a két farkast György ágyára.'
+      },
+      {
+        quote: '„Ez volt ám az ember, ha kellett, a gáton,<br>Nem terem ma párja hetedhét országon…”',
+        canto: 'elohang',
+        explain: 'Az Előhang második versszakában magasztalja így a költő Toldi Miklós erejét.'
+      }
+    ];
+
+    let quoteQueue = [];
+    let quoteIdx = 0;
+    let quoteRight = 0;
+    let quoteStreak = 0;
+
+    function initQuotes() {
+      const byCanto = {};
+      QUOTE_ITEMS.forEach(q => { (byCanto[q.canto] = byCanto[q.canto] || []).push(q); });
+      const guaranteed = Object.values(byCanto).map(list => list[Math.floor(Math.random() * list.length)]);
+      const rest = shuffle(QUOTE_ITEMS.filter(q => !guaranteed.includes(q))).slice(0, 5);
+      quoteQueue = shuffle([...guaranteed, ...rest]);
+      quoteIdx = 0;
+      quoteRight = 0;
+      quoteStreak = 0;
+      renderQuoteQuestion();
+    }
+
+    function renderQuoteQuestion() {
+      document.getElementById('quotes-next-wrap').style.display = 'none';
+      document.getElementById('quotes-feedback').className = 'feedback';
+      document.getElementById('quotes-score-badge').textContent = `${quoteRight} / ${quoteQueue.length}`;
+
+      if (quoteIdx >= quoteQueue.length) {
+        const stars = quoteRight >= 11 ? 3 : (quoteRight >= 8 ? 2 : 1);
+        setStationStars('quotes', stars);
+        addXP(quoteRight * 8);
+        playTone('fanfare');
+        launchConfetti();
+        document.getElementById('quotes-card').innerHTML = `
+          <div class="summary-banner" style="margin:0;">
+            <h3>💬 Idézet-vadászat teljesítve!</h3>
+            <p>Pontosságod: <strong>${quoteRight} / ${quoteQueue.length}</strong> idézet jó énekhez sorolva! (${stars} ★)</p>
+            <div class="action-row">
+              <button class="btn btn-gold" onclick="openCertModal()">🏆 Vitézi Oklevél megtekintése</button>
+              <button class="btn btn-secondary btn-sm" onclick="initQuotes()">↻ Újabb 12 idézet</button>
+            </div>
+          </div>`;
+        document.getElementById('quotes-canto-btns').innerHTML = '';
+        return;
+      }
+
+      const item = quoteQueue[quoteIdx];
+      document.getElementById('quotes-progress').textContent = `Idézet: ${quoteIdx + 1} / ${quoteQueue.length}`;
+      document.getElementById('quotes-streak').textContent = quoteStreak >= 2 ? `🔥 ${quoteStreak}-es sorozat!` : '';
+      document.getElementById('quotes-card').innerHTML = `
+        <span class="badge crimson" style="margin-bottom:10px;">📜 Idézet a műből</span>
+        <div class="prompt-quote">${item.quote}</div>
+      `;
+      document.getElementById('quotes-canto-btns').innerHTML = CANTOS.map(c => `
+        <button class="canto-btn" data-id="${c.id}" onclick="selectQuoteCanto(this, '${c.id}')">
+          ${c.label}
+          <small>${c.sub}</small>
+        </button>
+      `).join('');
+    }
+
+    function selectQuoteCanto(btn, cantoId) {
+      const item = quoteQueue[quoteIdx];
+      const buttons = document.querySelectorAll('#quotes-canto-btns .canto-btn');
+      buttons.forEach(b => b.disabled = true);
+      const fb = document.getElementById('quotes-feedback');
+      const rightObj = CANTOS.find(c => c.id === item.canto);
+      if (cantoId === item.canto) {
+        btn.classList.add('correct');
+        quoteRight++;
+        quoteStreak++;
+        playTone('ok');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `<strong>✅ Nagyszerű!</strong> ${item.explain}`;
+      } else {
+        btn.classList.add('wrong');
+        quoteStreak = 0;
+        playTone('err');
+        buttons.forEach(b => { if (b.dataset.id === item.canto) b.classList.add('correct'); });
+        fb.className = 'feedback show err';
+        fb.innerHTML = `<strong>Majdnem!</strong> A helyes válasz: <strong>${rightObj.label}</strong>. ${item.explain}`;
+      }
+      document.getElementById('quotes-score-badge').textContent = `${quoteRight} / ${quoteQueue.length}`;
+      document.getElementById('quotes-next-wrap').style.display = 'flex';
+    }
+
+    function nextQuoteQuestion() {
+      quoteIdx++;
+      renderQuoteQuestion();
+    }
+
+    /* ============================================================
+       INITIALIZATION
+    ============================================================ */
+    function initAllModules() {
+      plotCompletedRounds = [false, false];
+      plotAttempts = [0, 0];
+      document.getElementById('plot-score-badge').textContent = '0 / 2 kör kész';
+      loadPlotRound(0);
+
+      charSortDone = false;
+      charWhoDone = false;
+      document.getElementById('chars-score-badge').textContent = '2 részfeladat';
+      initCharsSort();
+      initCharsWho();
+
+      initPlaces();
+
+      conceptsMatchDone = false;
+      conceptsTropesDone = false;
+      document.getElementById('concepts-score-badge').textContent = '2 részfeladat';
+      initConceptsMatch();
+      initTropes();
+
+      structQuizDone = false;
+      structTrialsDone = false;
+      document.getElementById('structure-score-badge').textContent = '2 részfeladat';
+      initStructQuiz();
+      initTrials();
+
+      initOdd();
+      initQuotes();
+    }
+
+    loadState();
+    updateHeaderUI();
+    renderHomeGrid();
+    initAllModules();
+  </script>
+</body>
+</html>
